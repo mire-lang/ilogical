@@ -8,7 +8,7 @@ single `i64` handle that can hold null, bool, int, float, string, bytes, array,
 object or error. Arrays, objects, JSON, TOML, the binary format and the URL and
 web types all build on it.
 
-Version **0.1.0** — [CHANGELOG](CHANGELOG.md) ·
+Version **0.1.1** — [CHANGELOG](CHANGELOG.md) ·
 [Documentation](docs/README.md).
 
 ## Modules
@@ -44,6 +44,26 @@ pub fn main: () {
     use dasu(base::as_string(base::object_get(back, "name")))
 }
 ```
+
+## Status
+
+The package reports what it offers:
+
+```mire
+load ilogical
+use dasu(ilogical::status())
+```
+
+```
+Library: ilogical
+Version: 0.1.1
+Entry points:
+  ilogical::base::string          a string value
+  ilogical::format::json_decode   decode a JSON document
+  ...
+```
+
+`ilogical::version()` returns the version on its own.
 
 ## Requirements
 

@@ -11,8 +11,10 @@ load mire::bytes
 load mire::aux::pal
 load mire::str
 
-extern fn rt_i64_to_string: (value :i64) :str lib "pal"
-extern fn rt_f64_to_string: (value :f64) :str lib "pal"
+// The two conversions are runtime symbols. The library they come from is
+// the C library: the compiler carries no platform layer of its own any more.
+extern fn rt_i64_to_string: (value :i64) :str lib "c"
+extern fn rt_f64_to_string: (value :f64) :str lib "c"
 
 cons KIND_NULL = 0
 cons KIND_BOOL = 1

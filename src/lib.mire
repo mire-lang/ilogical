@@ -23,12 +23,19 @@ load ilogical::encoding
 load ilogical::url
 load ilogical::web
 
+// ── version() ──────────────────────────────────────────────────────────
+// The version this package declares. A consumer that checks the version of
+// the library it links against reads it from here.
 pub fn version: () :str {
-    return "0.1.0"
+    return "0.1.1"
 }
 
+// ── status() ──────────────────────────────────────────────────────────
+// The version of the library and one entry point per namespace, with a
+// one-line help for each. Intended for `use dasu(ilogical::status())` or
+// direct `use ilogical::status()` to see what the loaded library offers.
 pub fn status: () :str {
     // Kept as one literal: a `report + ...` chain this long is mis-compiled
     // by the current optimizer (lines get reordered).
-    return "════════════════════════════════════════════════════════════════\nLibrary:      ilogical\nVersion:      0.1.0\nStatus:       experimental (pure Mire, no native codecs)\nABI:          mire >=0.15.0, abi 1\nDescription:  Logical data processing: values, formats, schemas, encoding, URLs, web message types\nRuntime:      Mire / Avenys (minimal tier)\nRegistry:     local / mor\nNamespaces:\n  ilogical::base      dynamic Value (null/bool/int/float/string/array/object/bytes/error)\n  ilogical::buffer    growable byte buffer\n  ilogical::format    JSON, TOML and binary codecs in pure Mire\n  ilogical::schema    structural schemas and validation\n  ilogical::encoding  base64, base64url, hex, percent\n  ilogical::url       parse, build, query, resolve\n  ilogical::web       methods, headers, request, response, client config, cookies\nExports:      base, buffer, format, schema, encoding, url, web\nDependencies: mire (bytes, str, vec, aux::pal)\nNative:       none\nKnown limits: web has no transport (use kioto::net); custom schema validators\n              are not supported; TOML documents are tables, so encoding a\n              non-object emits a fragment that toml_decode rejects\n════════════════════════════════════════════════════════════════\n"
+    return "Library: ilogical\nVersion: 0.1.1\nEntry points:\n  ilogical::base::string          a string value\n  ilogical::base::object_set       write a field into an object\n  ilogical::buffer::new            a growable byte buffer\n  ilogical::format::json_decode    decode a JSON document\n  ilogical::format::toml_decode    decode a TOML document\n  ilogical::format::bin_decode     decode the binary format\n  ilogical::schema::validate       check a value against a schema\n  ilogical::encoding::base64_encode encode bytes in base64\n  ilogical::url::parse             parse a URL\n  ilogical::web::request_new       build a request\n"
 }

@@ -19,14 +19,7 @@ load mire::bytes
 load mire::str
 load mire::vec
 load mire::aux::pal
-
-extern fn rt_fs_read_bytes: (path :&str) :str lib "pal"
-extern fn rt_pal_root_open: (path :&str) :i64 lib "pal"
-extern fn rt_pal_root_close: (root :i64) lib "pal"
-extern fn rt_pal_file_open: (root :i64, path :&str, flags :i32) :i64 lib "pal"
-extern fn rt_pal_file_write: (file :i64, data :&str, length :i64) :i64 lib "pal"
-extern fn rt_pal_file_close: (file :i64) lib "pal"
-extern fn pal_fs_mkdir: (path :&str) :bool lib "pal"
+load mire::pal::pal_fs
 
 // ── assertions ────────────────────────────────────────────────────
 // `check` prints a [FAIL] line, which the runner scans for, and returns the
@@ -138,35 +131,23 @@ fn quote_field: (value :&str) :str {
 }
 
 // Appends one line by reading the current log and writing it back with the new
-// line. PAL has no public append flag, and one process owns a file for its
-// lifetime because the runner compiles one file per unit.
+// line. The platform layer has no public append flag, and one process owns a
+// file for its lifetime because the runner compiles one file per unit.
 fn append_line: (dir :&str, line :&str) {
     use mkdirs(str::concat(dir, "/logs"))
     set path = str::concat(dir, "/logs/anomalies.log")
-    set existing = rt_fs_read_bytes(path)
+    set existing = pal_fs::read_text(path)
     set all = str::concat(existing, line)
     use write_file(path, all)
 }
 
 fn write_file: (path :&str, data :&str) :bool {
-    set root = rt_pal_root_open(".")
-    if root <= 0 { return false }
-    set f = rt_pal_file_open(root, path, 14 :i32)
-    if f <= 0 {
-        use rt_pal_root_close(root)
-        return false
-    }
-    set n = str::len(data)
-    set written = rt_pal_file_write(f, data, n)
-    use rt_pal_file_close(f)
-    use rt_pal_root_close(root)
-    return written == n
+    return pal_fs::write(path data str::len(data))
 }
 
 // Creates every missing parent of `path`, one level at a time. mkdir returns
 // false both for "already exists" and for "parent missing", so a false result
-// is only accepted when stat-ing the level reports a directory; the PAL bridge
-// exposes that through a successful directory open.
+// is only accepted when the level is a directory.
 fn mkdirs: (path :&str) :bool {
     if str::len(path) == 0 { return false }
     set parts = str::split(path, "/")
@@ -179,7 +160,7 @@ fn mkdirs: (path :&str) :bool {
                 set current = str::concat(current, "/")
             }
             set current = str::concat(current, part)
-            use pal_fs_mkdir(current)
+            use pal_fs::mkdir(current)
         }
         set i = i + 1
     }

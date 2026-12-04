@@ -5,6 +5,17 @@ All notable changes to the ilogical library will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-04
+
+### Changed
+
+- **The status report is the version and the entry points.**
+  `ilogical::status()` answers with the version and one entry point per
+  namespace, with a one-line help for each.
+- **The filesystem calls come from the platform layer.** The base module and
+  the test harness reach `mire::pal` instead of the runtime's `pal_*` family,
+  and the manifest names the libc surface the platform layer makes.
+
 ## [0.1.0] - 2026-11-06
 
 ### Added
