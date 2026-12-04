@@ -45,6 +45,26 @@ pub fn main: () {
 }
 ```
 
+## Status
+
+The package reports what it offers:
+
+```mire
+load ilogical
+use dasu(ilogical::status())
+```
+
+```
+Library: ilogical
+Version: 0.1.1
+Entry points:
+  ilogical::base::string          a string value
+  ilogical::format::json_decode   decode a JSON document
+  ...
+```
+
+`ilogical::version()` returns the version on its own.
+
 ## Requirements
 
 - Avenys 4.4 or newer, default `minimal` runtime
