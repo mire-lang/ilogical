@@ -8,7 +8,7 @@ single `i64` handle that can hold null, bool, int, float, string, bytes, array,
 object or error. Arrays, objects, JSON, TOML, the binary format and the URL and
 web types all build on it.
 
-Version **0.1.0** — [CHANGELOG](CHANGELOG.md) ·
+Version **0.1.1** — [CHANGELOG](CHANGELOG.md) ·
 [Documentation](docs/README.md).
 
 ## Modules
