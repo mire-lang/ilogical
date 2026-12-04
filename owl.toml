@@ -1,6 +1,6 @@
 [project]
 name = "ilogical"
-version = "0.1.0"
+version = "0.1.1"
 description = "Logical data processing for Mire: values, JSON, TOML, binary, schemas, encoding, URLs and web message types"
 entry = "src/lib.mire"
 
