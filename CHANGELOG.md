@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The status report is the version and the entry points.**
+  `ilogical::status()` answers with the version and one entry point per
+  namespace, with a one-line help for each.
 - **The filesystem calls come from the platform layer.** The base module and
   the test harness reach `mire::pal` instead of the runtime's `pal_*` family,
   and the manifest names the libc surface the platform layer makes.
