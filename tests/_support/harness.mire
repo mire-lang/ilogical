@@ -19,7 +19,7 @@ load mire::bytes
 load mire::str
 load mire::vec
 load mire::aux::pal
-load mire::pal::pal_fs
+load mire::pal::fs
 
 // ── assertions ────────────────────────────────────────────────────
 // `check` prints a [FAIL] line, which the runner scans for, and returns the
@@ -136,13 +136,13 @@ fn quote_field: (value :&str) :str {
 fn append_line: (dir :&str, line :&str) {
     use mkdirs(str::concat(dir, "/logs"))
     set path = str::concat(dir, "/logs/anomalies.log")
-    set existing = pal_fs::read_text(path)
+    set existing = mire::pal::fs::read_text(path)
     set all = str::concat(existing, line)
     use write_file(path, all)
 }
 
 fn write_file: (path :&str, data :&str) :bool {
-    return pal_fs::write(path data str::len(data))
+    return mire::pal::fs::write(path data str::len(data))
 }
 
 // Creates every missing parent of `path`, one level at a time. mkdir returns
@@ -160,7 +160,7 @@ fn mkdirs: (path :&str) :bool {
                 set current = str::concat(current, "/")
             }
             set current = str::concat(current, part)
-            use pal_fs::mkdir(current)
+            use mire::pal::fs::mkdir(current)
         }
         set i = i + 1
     }
