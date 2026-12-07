@@ -42,7 +42,7 @@ externs = [
 extern_libs = ["c"]
 
 [dependencies]
-mire = { path = "~/.owl/libs/mire" }
+mire = { path = "~/.owl/libs/mire", version = "2.1.5-beta" }
 
 [exports]
 base = "src/base"

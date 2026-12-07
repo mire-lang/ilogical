@@ -15,6 +15,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The filesystem calls come from the platform layer.** The base module and
   the test harness reach `mire::pal` instead of the runtime's `pal_*` family,
   and the manifest names the libc surface the platform layer makes.
+- **The runtime bindings are reached by their canonical path.** The base,
+  format and buffer modules reached them by their short name, and the short
+  name of a module follows the order the modules were loaded in. The platform
+  layer has an umbrella module that asks for the same name, so a program that
+  loaded `mire::pal` took the name first and the calls failed. The canonical
+  path always names the module it spells, so that is what the package uses
+  now.
+- **The manifest names the version it builds against.** The dependency carries
+  `mire@2.1.5-beta`, and the lockfile says which version of the standard
+  library the package was resolved against.
 
 ## [0.1.0] - 2026-11-06
 
