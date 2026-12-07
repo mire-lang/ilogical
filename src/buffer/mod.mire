@@ -36,32 +36,32 @@ pub fn new: (initial :i64) :i64 {
         bytes::free(rec)
         return 0
     }
-    pal::write_u64(rec, data :i64)
-    pal::write_u64(pal::ptr_add(rec, BUF_LEN), 0)
-    pal::write_u64(pal::ptr_add(rec, BUF_CAP), cap)
+    mire::aux::pal::write_u64(rec, data :i64)
+    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(rec, BUF_LEN), 0)
+    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(rec, BUF_CAP), cap)
     return rec :i64
 }
 
 pub fn len: (b :i64) :i64 {
     set rec = b :ptr
-    return pal::read_u64(pal::ptr_add(rec, BUF_LEN))
+    return mire::aux::pal::read_u64(mire::aux::pal::ptr_add(rec, BUF_LEN))
 }
 
 pub fn data: (b :i64) :ptr {
     set rec = b :ptr
-    set raw = pal::read_u64(rec)
+    set raw = mire::aux::pal::read_u64(rec)
     return raw :ptr
 }
 
 pub fn reserve: (b :i64, extra :i64) {
     set rec = b :ptr
-    set length = pal::read_u64(pal::ptr_add(rec, BUF_LEN))
-    set cap = pal::read_u64(pal::ptr_add(rec, BUF_CAP))
+    set length = mire::aux::pal::read_u64(mire::aux::pal::ptr_add(rec, BUF_LEN))
+    set cap = mire::aux::pal::read_u64(mire::aux::pal::ptr_add(rec, BUF_CAP))
     set needed = length + extra
     if needed <= cap { return }
     set new_cap = cap * 2 :i64 mut
     while new_cap < needed { set new_cap = new_cap * 2 }
-    set old_raw = pal::read_u64(rec)
+    set old_raw = mire::aux::pal::read_u64(rec)
     set old_data = old_raw :ptr
     set new_data = bytes::alloc(new_cap)
     if new_data == 0 { return }
@@ -72,29 +72,29 @@ pub fn reserve: (b :i64, extra :i64) {
         set i = i + 1
     }
     bytes::free(old_data)
-    pal::write_u64(rec, new_data :i64)
-    pal::write_u64(pal::ptr_add(rec, BUF_CAP), new_cap)
+    mire::aux::pal::write_u64(rec, new_data :i64)
+    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(rec, BUF_CAP), new_cap)
 }
 
 pub fn push_u8: (b :i64, byte :i64) {
     reserve(b, 1)
     set rec = b :ptr
-    set length = pal::read_u64(pal::ptr_add(rec, BUF_LEN))
-    set raw_i = pal::read_u64(rec)
+    set length = mire::aux::pal::read_u64(mire::aux::pal::ptr_add(rec, BUF_LEN))
+    set raw_i = mire::aux::pal::read_u64(rec)
     set raw = raw_i :ptr
     bytes::set_u8(raw, length, byte & 255)
-    pal::write_u64(pal::ptr_add(rec, BUF_LEN), length + 1)
+    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(rec, BUF_LEN), length + 1)
 }
 
 pub fn push_str: (b :i64, s :&str) {
     set n = bytes::str_len(s)
     reserve(b, n)
     set rec = b :ptr
-    set length = pal::read_u64(pal::ptr_add(rec, BUF_LEN))
-    set raw_i = pal::read_u64(rec)
+    set length = mire::aux::pal::read_u64(mire::aux::pal::ptr_add(rec, BUF_LEN))
+    set raw_i = mire::aux::pal::read_u64(rec)
     set raw = raw_i :ptr
     bytes::write_str_at(raw, length, s, n)
-    pal::write_u64(pal::ptr_add(rec, BUF_LEN), length + n)
+    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(rec, BUF_LEN), length + n)
 }
 
 pub fn push_i64: (b :i64, value :i64) {
@@ -153,21 +153,21 @@ pub fn push_f64: (b :i64, value :f64) {
 
 pub fn to_str: (b :i64) :str {
     set rec = b :ptr
-    set length = pal::read_u64(pal::ptr_add(rec, BUF_LEN))
-    set raw_i = pal::read_u64(rec)
+    set length = mire::aux::pal::read_u64(mire::aux::pal::ptr_add(rec, BUF_LEN))
+    set raw_i = mire::aux::pal::read_u64(rec)
     set raw = raw_i :ptr
     return bytes::to_str(raw, length)
 }
 
 pub fn clear: (b :i64) {
     set rec = b :ptr
-    pal::write_u64(pal::ptr_add(rec, BUF_LEN), 0)
+    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(rec, BUF_LEN), 0)
 }
 
 pub fn free: (b :i64) {
     set rec = b :ptr
     if rec == 0 { return }
-    set raw_i = pal::read_u64(rec)
+    set raw_i = mire::aux::pal::read_u64(rec)
     set raw = raw_i :ptr
     if raw != 0 { bytes::free(raw) }
     bytes::free(rec)

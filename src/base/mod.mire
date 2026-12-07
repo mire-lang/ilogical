@@ -46,16 +46,16 @@ cons OFF_KEYS = 40
 cons OFF_VALS = 48
 cons OFF_LEN = 56
 
-// Helper to write u64 at offset using pal::ptr_add (avoids bytes::write_u64 bug)
+// Helper to write u64 at offset using mire::aux::pal::ptr_add (avoids bytes::write_u64 bug)
 fn write_u64_off: (base :ptr, offset :i64, value :i64) {
-    set p = pal::ptr_add(base, offset)
-    pal::write_u64(p, value)
+    set p = mire::aux::pal::ptr_add(base, offset)
+    mire::aux::pal::write_u64(p, value)
 }
 
 // Helper to read u64 at offset
 fn read_u64_off: (base :ptr, offset :i64) :i64 {
-    set p = pal::ptr_add(base, offset)
-    return pal::read_u64(p)
+    set p = mire::aux::pal::ptr_add(base, offset)
+    return mire::aux::pal::read_u64(p)
 }
 
 // ── Array buffer management ─────────────────────────────────────
@@ -68,33 +68,33 @@ fn array_buf_alloc: (capacity :i64) :ptr {
     set size = 16 + capacity * 8
     set buf = bytes::alloc(size)
     set p = buf
-    pal::write_u64(p, capacity)  // capacity at offset 0
-    pal::write_u64(pal::ptr_add(p, 8), 0)  // length at offset 8
+    mire::aux::pal::write_u64(p, capacity)  // capacity at offset 0
+    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(p, 8), 0)  // length at offset 8
     return buf
 }
 
 fn array_buf_capacity: (buf :ptr) :i64 {
-    return pal::read_u64(buf)
+    return mire::aux::pal::read_u64(buf)
 }
 
 fn array_buf_length: (buf :ptr) :i64 {
-    return pal::read_u64(pal::ptr_add(buf, 8))
+    return mire::aux::pal::read_u64(mire::aux::pal::ptr_add(buf, 8))
 }
 
 fn array_buf_set_length: (buf :ptr, len :i64) {
-    pal::write_u64(pal::ptr_add(buf, 8), len)
+    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(buf, 8), len)
 }
 
 fn array_buf_get: (buf :ptr, index :i64) :i64 {
-    set data = pal::ptr_add(buf, 16)
-    set p = pal::ptr_add(data, index * 8)
-    return pal::read_u64(p)
+    set data = mire::aux::pal::ptr_add(buf, 16)
+    set p = mire::aux::pal::ptr_add(data, index * 8)
+    return mire::aux::pal::read_u64(p)
 }
 
 fn array_buf_set: (buf :ptr, index :i64, value :i64) {
-    set data = pal::ptr_add(buf, 16)
-    set p = pal::ptr_add(data, index * 8)
-    pal::write_u64(p, value)
+    set data = mire::aux::pal::ptr_add(buf, 16)
+    set p = mire::aux::pal::ptr_add(data, index * 8)
+    mire::aux::pal::write_u64(p, value)
 }
 
 fn array_buf_push: (buf :ptr, value :i64) :ptr {
@@ -149,55 +149,55 @@ fn object_buf_alloc: (capacity :i64) :ptr {
     set size = vals_off + capacity * 8
     set buf = bytes::alloc(size)
     set p = buf
-    pal::write_u64(p, capacity)
-    pal::write_u64(pal::ptr_add(p, 8), 0)
+    mire::aux::pal::write_u64(p, capacity)
+    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(p, 8), 0)
     return buf
 }
 
 fn object_buf_capacity: (buf :ptr) :i64 {
-    return pal::read_u64(buf)
+    return mire::aux::pal::read_u64(buf)
 }
 
 fn object_buf_length: (buf :ptr) :i64 {
-    return pal::read_u64(pal::ptr_add(buf, 8))
+    return mire::aux::pal::read_u64(mire::aux::pal::ptr_add(buf, 8))
 }
 
 fn object_buf_set_length: (buf :ptr, len :i64) {
-    pal::write_u64(pal::ptr_add(buf, 8), len)
+    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(buf, 8), len)
 }
 
 fn object_buf_get_key_ptr: (buf :ptr) :ptr {
-    return pal::ptr_add(buf, 16)
+    return mire::aux::pal::ptr_add(buf, 16)
 }
 
 fn object_buf_get_val_ptr: (buf :ptr) :ptr {
     set cap = object_buf_capacity(buf)
-    return pal::ptr_add(buf, 16 + cap * 8)
+    return mire::aux::pal::ptr_add(buf, 16 + cap * 8)
 }
 
 fn object_buf_get_key: (buf :ptr, index :i64) :ptr {
     set keys = object_buf_get_key_ptr(buf)
-    set p = pal::ptr_add(keys, index * 8)
-    set raw = pal::read_u64(p)
+    set p = mire::aux::pal::ptr_add(keys, index * 8)
+    set raw = mire::aux::pal::read_u64(p)
     return raw :ptr
 }
 
 fn object_buf_get_val: (buf :ptr, index :i64) :i64 {
     set vals = object_buf_get_val_ptr(buf)
-    set p = pal::ptr_add(vals, index * 8)
-    return pal::read_u64(p)
+    set p = mire::aux::pal::ptr_add(vals, index * 8)
+    return mire::aux::pal::read_u64(p)
 }
 
 fn object_buf_set_key: (buf :ptr, index :i64, key :ptr) {
     set keys = object_buf_get_key_ptr(buf)
-    set p = pal::ptr_add(keys, index * 8)
-    pal::write_u64(p, key :i64)
+    set p = mire::aux::pal::ptr_add(keys, index * 8)
+    mire::aux::pal::write_u64(p, key :i64)
 }
 
 fn object_buf_set_val: (buf :ptr, index :i64, value :i64) {
     set vals = object_buf_get_val_ptr(buf)
-    set p = pal::ptr_add(vals, index * 8)
-    pal::write_u64(p, value)
+    set p = mire::aux::pal::ptr_add(vals, index * 8)
+    mire::aux::pal::write_u64(p, value)
 }
 
 // Keys are raw blocks: a u64 byte length followed by the key bytes, with no
@@ -208,26 +208,26 @@ fn store_key: (s :&str) :ptr {
     set n = bytes::str_len(s)
     set buf = bytes::alloc(8 + n)
     if buf == 0 { return buf }
-    pal::write_u64(buf, n)
-    set data = pal::ptr_add(buf, 8)
+    mire::aux::pal::write_u64(buf, n)
+    set data = mire::aux::pal::ptr_add(buf, 8)
     bytes::write_str_at(data, 0, s, n)
     return buf
 }
 
 fn key_length: (block :ptr) :i64 {
-    return pal::read_u64(block)
+    return mire::aux::pal::read_u64(block)
 }
 
 fn key_as_str: (block :ptr) :str {
     set n = key_length(block)
-    set data = pal::ptr_add(block, 8)
+    set data = mire::aux::pal::ptr_add(block, 8)
     return bytes::to_str(data, n)
 }
 
 fn key_equals: (block :ptr, key :&str) :bool {
     set n = key_length(block)
     if n != bytes::str_len(key) { return false }
-    set data = pal::ptr_add(block, 8)
+    set data = mire::aux::pal::ptr_add(block, 8)
     set i = 0 :i64 mut
     while i < n {
         if bytes::get_u8(data, i) != bytes::get_str_u8(key, i) { return false }
@@ -263,8 +263,8 @@ fn object_buf_push: (buf :ptr, key :ptr, value :i64) :ptr {
     set size = vals_off + new_cap2 * 8
     set new_buf = bytes::alloc(size)
     set p = new_buf
-    pal::write_u64(p, new_cap2)
-    pal::write_u64(pal::ptr_add(p, 8), len + 1)
+    mire::aux::pal::write_u64(p, new_cap2)
+    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(p, 8), len + 1)
     // Copy existing
     set i = 0 :i64 mut
     while i < len {
@@ -288,8 +288,8 @@ fn object_buf_clone: (buf :ptr) :ptr {
     set size = vals_off + cap * 8
     set new_buf = bytes::alloc(size)
     set p = new_buf
-    pal::write_u64(p, cap)
-    pal::write_u64(pal::ptr_add(p, 8), len)
+    mire::aux::pal::write_u64(p, cap)
+    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(p, 8), len)
     set i = 0 :i64 mut
     while i < len {
         set k = object_buf_get_key(buf, i)

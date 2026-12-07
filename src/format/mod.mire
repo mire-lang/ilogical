@@ -41,11 +41,11 @@ cons MAX_DEPTH = 512
 fn pst_new: (s :&str) :i64 {
     set rec = bytes::alloc(PST_SIZE)
     if rec == 0 { return 0 }
-    pal::write_u64(rec, 0)
-    pal::write_u64(pal::ptr_add(rec, PST_LEN), bytes::str_len(s))
-    pal::write_u64(pal::ptr_add(rec, PST_ERR), 0)
-    pal::write_u64(pal::ptr_add(rec, PST_ERRPOS), 0)
-    pal::write_u64(pal::ptr_add(rec, PST_DEPTH), 0)
+    mire::aux::pal::write_u64(rec, 0)
+    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(rec, PST_LEN), bytes::str_len(s))
+    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(rec, PST_ERR), 0)
+    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(rec, PST_ERRPOS), 0)
+    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(rec, PST_DEPTH), 0)
     return rec :i64
 }
 
@@ -57,46 +57,46 @@ fn pst_free: (st :i64) {
 
 fn pst_pos: (st :i64) :i64 {
     set rec = st :ptr
-    return pal::read_u64(rec)
+    return mire::aux::pal::read_u64(rec)
 }
 
 fn pst_len: (st :i64) :i64 {
     set rec = st :ptr
-    return pal::read_u64(pal::ptr_add(rec, PST_LEN))
+    return mire::aux::pal::read_u64(mire::aux::pal::ptr_add(rec, PST_LEN))
 }
 
 fn pst_set_pos: (st :i64, pos :i64) {
     set rec = st :ptr
-    pal::write_u64(rec, pos)
+    mire::aux::pal::write_u64(rec, pos)
 }
 
 fn pst_failed: (st :i64) :bool {
     set rec = st :ptr
-    return pal::read_u64(pal::ptr_add(rec, PST_ERR)) != 0
+    return mire::aux::pal::read_u64(mire::aux::pal::ptr_add(rec, PST_ERR)) != 0
 }
 
 fn pst_fail: (st :i64, pos :i64) {
     if pst_failed(st) { return }
     set rec = st :ptr
-    pal::write_u64(pal::ptr_add(rec, PST_ERR), 1)
-    pal::write_u64(pal::ptr_add(rec, PST_ERRPOS), pos)
+    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(rec, PST_ERR), 1)
+    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(rec, PST_ERRPOS), pos)
 }
 
 fn pst_enter: (st :i64) :bool {
     set rec = st :ptr
-    set depth = pal::read_u64(pal::ptr_add(rec, PST_DEPTH))
+    set depth = mire::aux::pal::read_u64(mire::aux::pal::ptr_add(rec, PST_DEPTH))
     if depth >= MAX_DEPTH {
         pst_fail(st, pst_pos(st))
         return false
     }
-    pal::write_u64(pal::ptr_add(rec, PST_DEPTH), depth + 1)
+    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(rec, PST_DEPTH), depth + 1)
     return true
 }
 
 fn pst_leave: (st :i64) {
     set rec = st :ptr
-    set depth = pal::read_u64(pal::ptr_add(rec, PST_DEPTH))
-    if depth > 0 { pal::write_u64(pal::ptr_add(rec, PST_DEPTH), depth - 1) }
+    set depth = mire::aux::pal::read_u64(mire::aux::pal::ptr_add(rec, PST_DEPTH))
+    if depth > 0 { mire::aux::pal::write_u64(mire::aux::pal::ptr_add(rec, PST_DEPTH), depth - 1) }
 }
 
 // Line and column, both 1-based, of a byte position. The codecs report the
@@ -125,7 +125,7 @@ fn pst_col: (s :&str, pos :i64) :i64 {
 
 fn pst_error: (s :&str, st :i64, what :str) :i64 {
     set rec = st :ptr
-    set pos = pal::read_u64(pal::ptr_add(rec, PST_ERRPOS))
+    set pos = mire::aux::pal::read_u64(mire::aux::pal::ptr_add(rec, PST_ERRPOS))
     set line = pst_line(s, pos)
     set col = pst_col(s, pos)
     set msg = what + " at line " + str::from::i64(line) + ", column " + str::from::i64(col)
@@ -1886,7 +1886,7 @@ fn bget_str: (data :&ptr, st :i64) :str {
     if pst_failed(st) { return "" }
     if !bneed(st, n) { return "" }
     set pos = pst_pos(st)
-    set p = pal::ptr_add(data, pos)
+    set p = mire::aux::pal::ptr_add(data, pos)
     set text = bytes::to_str(p, n)
     pst_set_pos(st, pos + n)
     return text
@@ -1919,7 +1919,7 @@ fn bin_read: (data :&ptr, st :i64) :i64 {
         set n = bget_u32(data, st)
         if !pst_failed(st) && bneed(st, n) {
             set pos = pst_pos(st)
-            set p = pal::ptr_add(data, pos)
+            set p = mire::aux::pal::ptr_add(data, pos)
             set v = base::blob(p, n)
             pst_set_pos(st, pos + n)
         }
@@ -1957,18 +1957,18 @@ fn bin_read: (data :&ptr, st :i64) :i64 {
 pub fn bin_decode: (data :&ptr, len :i64) :i64 {
     set st = bytes::alloc(PST_SIZE)
     if st == 0 { return base::error("binary: out of memory") }
-    pal::write_u64(st, 0)
-    pal::write_u64(pal::ptr_add(st, PST_LEN), len)
-    pal::write_u64(pal::ptr_add(st, PST_ERR), 0)
-    pal::write_u64(pal::ptr_add(st, PST_ERRPOS), 0)
-    pal::write_u64(pal::ptr_add(st, PST_DEPTH), 0)
+    mire::aux::pal::write_u64(st, 0)
+    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(st, PST_LEN), len)
+    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(st, PST_ERR), 0)
+    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(st, PST_ERRPOS), 0)
+    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(st, PST_DEPTH), 0)
     set state = st :i64
     set v = bin_read(data, state)
     if !pst_failed(state) && pst_pos(state) != len {
         pst_fail(state, pst_pos(state))
     }
     if pst_failed(state) {
-        set pos = pal::read_u64(pal::ptr_add(st, PST_ERRPOS))
+        set pos = mire::aux::pal::read_u64(mire::aux::pal::ptr_add(st, PST_ERRPOS))
         set msg = "invalid binary value at byte " + str::from::i64(pos)
         bytes::free(st)
         return base::error(msg)
