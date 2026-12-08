@@ -7,7 +7,7 @@
 //
 // and call it through `use!`:
 //
-//     if !use! harness::check("base/string/empty", base::as_string(base::string("")) == "") { ... }
+//     if !use! harness::check("base/string/empty", base::as::string(base::string("")) == "") { ... }
 //
 // The harness depends on Mire only: ilogical is a data library and its tests
 // must not pull in kioto just to print an assertion failure or append an
@@ -136,7 +136,7 @@ fn quote_field: (value :&str) :str {
 fn append_line: (dir :&str, line :&str) {
     use mkdirs(str::concat(dir, "/logs"))
     set path = str::concat(dir, "/logs/anomalies.log")
-    set existing = mire::pal::fs::read_text(path)
+    set existing = mire::pal::fs::read::text(path)
     set all = str::concat(existing, line)
     use write_file(path, all)
 }

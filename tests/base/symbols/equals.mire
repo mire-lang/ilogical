@@ -32,19 +32,19 @@ pub fn equals_success_different_values: () :bool {
 @[test]
 pub fn equals_success_containers: () :bool {
     set a1 = base::array() mut
-    set a1 = base::array_push(a1, base::int(1))
-    set a1 = base::array_push(a1, base::int(2))
+    set a1 = base::array::push(a1, base::int(1))
+    set a1 = base::array::push(a1, base::int(2))
     set a2 = base::array() mut
-    set a2 = base::array_push(a2, base::int(1))
-    set a2 = base::array_push(a2, base::int(2))
+    set a2 = base::array::push(a2, base::int(1))
+    set a2 = base::array::push(a2, base::int(2))
     set a3 = base::array() mut
-    set a3 = base::array_push(a3, base::int(1))
+    set a3 = base::array::push(a3, base::int(1))
     set o1 = base::object() mut
-    set o1 = base::object_set(o1, "a", base::int(1))
-    set o1 = base::object_set(o1, "b", base::int(2))
+    set o1 = base::object::set(o1, "a", base::int(1))
+    set o1 = base::object::set(o1, "b", base::int(2))
     set o2 = base::object() mut
-    set o2 = base::object_set(o2, "b", base::int(2))
-    set o2 = base::object_set(o2, "a", base::int(1))
+    set o2 = base::object::set(o2, "b", base::int(2))
+    set o2 = base::object::set(o2, "a", base::int(1))
     set ok = true :bool mut
     if !use! harness::check("base/equals/arrays", base::equals(a1, a2)) { set ok = false }
     if !use! harness::check_false("base/equals/arrays_different", base::equals(a1, a3)) { set ok = false }

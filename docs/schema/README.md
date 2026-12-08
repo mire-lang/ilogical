@@ -7,15 +7,15 @@ Define structural schemas for Values and validate data against them.
 | Function | Description |
 |----------|-------------|
 | `any()` | Accepts any value |
-| `type_schema(name)` | Exact type match (null, bool, int, float, string, array, object, bytes, error) |
-| `object_schema()` | Object with defined fields |
-| `array_schema(item)` | Array with uniform item schema |
-| `union_schema(schemas)` | One of multiple schemas |
+| `type::schema(name)` | Exact type match (null, bool, int, float, string, array, object, bytes, error) |
+| `object::schema()` | Object with defined fields |
+| `array::schema(item)` | Array with uniform item schema |
+| `union::schema(schemas)` | One of multiple schemas |
 
 ## Object Fields
 
 ```mire
-pub fn object_field: (schema :i64, name :str, field_schema :i64, required :bool) :i64
+pub fn object::field: (schema :i64, name :str, field_schema :i64, required :bool) :i64
 ```
 
 Fields store child schema + required flag.
@@ -42,16 +42,16 @@ walking the value after the structural `validate` call; see
 ## Example
 
 ```mire
-set user_schema = schema::object_schema()
-set user_schema = schema::object_field(user_schema, "name", schema::type_schema("string"), true)
-set user_schema = schema::object_field(user_schema, "age", schema::type_schema("int"), false)
-set user_schema = schema::object_field(user_schema, "tags", schema::array_schema(schema::type_schema("string")), false)
+set user_schema = schema::object::schema()
+set user_schema = schema::object::field(user_schema, "name", schema::type::schema("string"), true)
+set user_schema = schema::object::field(user_schema, "age", schema::type::schema("int"), false)
+set user_schema = schema::object::field(user_schema, "tags", schema::array::schema(schema::type::schema("string")), false)
 
 set user = base::object() :i64 mut
-set user = base::object_set(user, "name", base::string("Alice"))
-set user = base::object_set(user, "age", base::int(30))
-set user = base::object_set(user, "tags", base::array() :i64 mut)
+set user = base::object::set(user, "name", base::string("Alice"))
+set user = base::object::set(user, "age", base::int(30))
+set user = base::object::set(user, "tags", base::array() :i64 mut)
 
 set err = schema::validate(user_schema, user)
-if err != 0 { use dasu(base::as_string(err)) }
+if err != 0 { use dasu(base::as::string(err)) }
 ```

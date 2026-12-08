@@ -8,8 +8,8 @@ module format
 // native library beyond the compiler runtime.
 //
 // Error handling follows one rule: a decode that fails returns a value of kind
-// base::K_ERROR whose string is a human-readable message with a source
-// position. Callers test it with base::is_error / base::as_string.
+// base::K::ERROR whose string is a human-readable message with a source
+// position. Callers test it with base::is::error / base::as::string.
 //
 // The binary format is documented next to its encoder below. It is a
 // deterministic length-prefixed format, not a wire-compatible MessagePack
@@ -41,11 +41,11 @@ cons MAX_DEPTH = 512
 fn pst_new: (s :&str) :i64 {
     set rec = bytes::alloc(PST_SIZE)
     if rec == 0 { return 0 }
-    mire::aux::pal::write_u64(rec, 0)
-    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(rec, PST_LEN), bytes::str_len(s))
-    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(rec, PST_ERR), 0)
-    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(rec, PST_ERRPOS), 0)
-    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(rec, PST_DEPTH), 0)
+    mire::aux::pal::write::u64(rec, 0)
+    mire::aux::pal::write::u64(mire::aux::pal::ptr::add(rec, PST_LEN), bytes::str::len(s))
+    mire::aux::pal::write::u64(mire::aux::pal::ptr::add(rec, PST_ERR), 0)
+    mire::aux::pal::write::u64(mire::aux::pal::ptr::add(rec, PST_ERRPOS), 0)
+    mire::aux::pal::write::u64(mire::aux::pal::ptr::add(rec, PST_DEPTH), 0)
     return rec :i64
 }
 
@@ -57,46 +57,46 @@ fn pst_free: (st :i64) {
 
 fn pst_pos: (st :i64) :i64 {
     set rec = st :ptr
-    return mire::aux::pal::read_u64(rec)
+    return mire::aux::pal::read::u64(rec)
 }
 
 fn pst_len: (st :i64) :i64 {
     set rec = st :ptr
-    return mire::aux::pal::read_u64(mire::aux::pal::ptr_add(rec, PST_LEN))
+    return mire::aux::pal::read::u64(mire::aux::pal::ptr::add(rec, PST_LEN))
 }
 
 fn pst_set_pos: (st :i64, pos :i64) {
     set rec = st :ptr
-    mire::aux::pal::write_u64(rec, pos)
+    mire::aux::pal::write::u64(rec, pos)
 }
 
 fn pst_failed: (st :i64) :bool {
     set rec = st :ptr
-    return mire::aux::pal::read_u64(mire::aux::pal::ptr_add(rec, PST_ERR)) != 0
+    return mire::aux::pal::read::u64(mire::aux::pal::ptr::add(rec, PST_ERR)) != 0
 }
 
 fn pst_fail: (st :i64, pos :i64) {
     if pst_failed(st) { return }
     set rec = st :ptr
-    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(rec, PST_ERR), 1)
-    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(rec, PST_ERRPOS), pos)
+    mire::aux::pal::write::u64(mire::aux::pal::ptr::add(rec, PST_ERR), 1)
+    mire::aux::pal::write::u64(mire::aux::pal::ptr::add(rec, PST_ERRPOS), pos)
 }
 
 fn pst_enter: (st :i64) :bool {
     set rec = st :ptr
-    set depth = mire::aux::pal::read_u64(mire::aux::pal::ptr_add(rec, PST_DEPTH))
+    set depth = mire::aux::pal::read::u64(mire::aux::pal::ptr::add(rec, PST_DEPTH))
     if depth >= MAX_DEPTH {
         pst_fail(st, pst_pos(st))
         return false
     }
-    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(rec, PST_DEPTH), depth + 1)
+    mire::aux::pal::write::u64(mire::aux::pal::ptr::add(rec, PST_DEPTH), depth + 1)
     return true
 }
 
 fn pst_leave: (st :i64) {
     set rec = st :ptr
-    set depth = mire::aux::pal::read_u64(mire::aux::pal::ptr_add(rec, PST_DEPTH))
-    if depth > 0 { mire::aux::pal::write_u64(mire::aux::pal::ptr_add(rec, PST_DEPTH), depth - 1) }
+    set depth = mire::aux::pal::read::u64(mire::aux::pal::ptr::add(rec, PST_DEPTH))
+    if depth > 0 { mire::aux::pal::write::u64(mire::aux::pal::ptr::add(rec, PST_DEPTH), depth - 1) }
 }
 
 // Line and column, both 1-based, of a byte position. The codecs report the
@@ -105,7 +105,7 @@ fn pst_line: (s :&str, pos :i64) :i64 {
     set line = 1 :i64 mut
     set i = 0 :i64 mut
     while i < pos {
-        set c = bytes::get_str_u8(s, i)
+        set c = bytes::get::str::u8(s, i)
         if c == 10 { set line = line + 1 }
         set i = i + 1
     }
@@ -116,7 +116,7 @@ fn pst_col: (s :&str, pos :i64) :i64 {
     set col = 1 :i64 mut
     set i = 0 :i64 mut
     while i < pos {
-        set c = bytes::get_str_u8(s, i)
+        set c = bytes::get::str::u8(s, i)
         if c == 10 { set col = 1 } else { set col = col + 1 }
         set i = i + 1
     }
@@ -125,7 +125,7 @@ fn pst_col: (s :&str, pos :i64) :i64 {
 
 fn pst_error: (s :&str, st :i64, what :str) :i64 {
     set rec = st :ptr
-    set pos = mire::aux::pal::read_u64(mire::aux::pal::ptr_add(rec, PST_ERRPOS))
+    set pos = mire::aux::pal::read::u64(mire::aux::pal::ptr::add(rec, PST_ERRPOS))
     set line = pst_line(s, pos)
     set col = pst_col(s, pos)
     set msg = what + " at line " + str::from::i64(line) + ", column " + str::from::i64(col)
@@ -152,33 +152,33 @@ fn hex_digit: (c :i64) :i64 {
 fn push_utf8: (b :i64, cp :i64) {
     if cp < 0 { return }
     if cp <= 127 {
-        buffer::push_u8(b, cp)
+        buffer::push::u8(b, cp)
         return
     }
     if cp <= 2047 {
         set b1 = 192 + (cp >> 6)
         set b2 = 128 + (cp & 63)
-        buffer::push_u8(b, b1)
-        buffer::push_u8(b, b2)
+        buffer::push::u8(b, b1)
+        buffer::push::u8(b, b2)
         return
     }
     if cp <= 65535 {
         set b1 = 224 + (cp >> 12)
         set b2 = 128 + ((cp >> 6) & 63)
         set b3 = 128 + (cp & 63)
-        buffer::push_u8(b, b1)
-        buffer::push_u8(b, b2)
-        buffer::push_u8(b, b3)
+        buffer::push::u8(b, b1)
+        buffer::push::u8(b, b2)
+        buffer::push::u8(b, b3)
         return
     }
     set b1 = 240 + (cp >> 18)
     set b2 = 128 + ((cp >> 12) & 63)
     set b3 = 128 + ((cp >> 6) & 63)
     set b4 = 128 + (cp & 63)
-    buffer::push_u8(b, b1)
-    buffer::push_u8(b, b2)
-    buffer::push_u8(b, b3)
-    buffer::push_u8(b, b4)
+    buffer::push::u8(b, b1)
+    buffer::push::u8(b, b2)
+    buffer::push::u8(b, b3)
+    buffer::push::u8(b, b4)
 }
 
 fn push_hex4: (b :i64, cp :i64) {
@@ -186,12 +186,12 @@ fn push_hex4: (b :i64, cp :i64) {
     set d2 = (cp >> 8) & 15
     set d1 = (cp >> 4) & 15
     set d0 = cp & 15
-    buffer::push_u8(b, 92)
-    buffer::push_u8(b, 117)
-    buffer::push_u8(b, hex_upper(d3))
-    buffer::push_u8(b, hex_upper(d2))
-    buffer::push_u8(b, hex_upper(d1))
-    buffer::push_u8(b, hex_upper(d0))
+    buffer::push::u8(b, 92)
+    buffer::push::u8(b, 117)
+    buffer::push::u8(b, hex_upper(d3))
+    buffer::push::u8(b, hex_upper(d2))
+    buffer::push::u8(b, hex_upper(d1))
+    buffer::push::u8(b, hex_upper(d0))
 }
 
 fn hex_upper: (d :i64) :i64 {
@@ -200,11 +200,11 @@ fn hex_upper: (d :i64) :i64 {
 }
 
 fn parse_u64_token: (tok :&str) :i64 {
-    set n = bytes::str_len(tok)
+    set n = bytes::str::len(tok)
     set i = 0 :i64 mut
     set acc = 0 :i64 mut
     while i < n {
-        set c = bytes::get_str_u8(tok, i)
+        set c = bytes::get::str::u8(tok, i)
         if c == 95 {
             set i = i + 1
         } else {
@@ -223,16 +223,16 @@ fn parse_u64_token: (tok :&str) :i64 {
 // -9223372036854775808 is reported as overflow too, because its magnitude has
 // no positive i64 counterpart; it then takes the float path.
 fn parse_dec_i64_checked: (tok :&str, out :&mut i64) :bool {
-    set n = bytes::str_len(tok)
+    set n = bytes::str::len(tok)
     set i = 0 :i64 mut
     set neg = false :bool mut
-    if i < n && bytes::get_str_u8(tok, i) == 45 {
+    if i < n && bytes::get::str::u8(tok, i) == 45 {
         set neg = true
         set i = i + 1
     }
     set acc = 0 :i64 mut
     while i < n {
-        set c = bytes::get_str_u8(tok, i)
+        set c = bytes::get::str::u8(tok, i)
         if c == 95 {
             set i = i + 1
         } elif is_digit(c) {
@@ -250,16 +250,16 @@ fn parse_dec_i64_checked: (tok :&str, out :&mut i64) :bool {
 }
 
 fn parse_dec_i64: (tok :&str) :i64 {
-    set n = bytes::str_len(tok)
+    set n = bytes::str::len(tok)
     set i = 0 :i64 mut
     set neg = false :bool mut
-    if i < n && bytes::get_str_u8(tok, i) == 45 {
+    if i < n && bytes::get::str::u8(tok, i) == 45 {
         set neg = true
         set i = i + 1
     }
     set acc = 0 :i64 mut
     while i < n {
-        set c = bytes::get_str_u8(tok, i)
+        set c = bytes::get::str::u8(tok, i)
         if c == 95 {
             set i = i + 1
         } elif is_digit(c) {
@@ -278,13 +278,13 @@ fn parse_dec_i64: (tok :&str) :i64 {
 // folded into the exponent so magnitude stays right and precision stays as
 // close as an i64 accumulator can carry.
 fn parse_f64_token: (tok :&str) :f64 {
-    set n = bytes::str_len(tok)
+    set n = bytes::str::len(tok)
     set i = 0 :i64 mut
     set neg = false :bool mut
-    if i < n && bytes::get_str_u8(tok, i) == 45 {
+    if i < n && bytes::get::str::u8(tok, i) == 45 {
         set neg = true
         set i = i + 1
-    } elif i < n && bytes::get_str_u8(tok, i) == 43 {
+    } elif i < n && bytes::get::str::u8(tok, i) == 43 {
         set i = i + 1
     }
     set mant = 0 :i64 mut
@@ -292,7 +292,7 @@ fn parse_f64_token: (tok :&str) :f64 {
     set extra = 0 :i64 mut
     set saturated = false :bool mut
     while i < n {
-        set c = bytes::get_str_u8(tok, i)
+        set c = bytes::get::str::u8(tok, i)
         if is_digit(c) {
             if !saturated {
                 if mant <= 922337203685477580 {
@@ -309,10 +309,10 @@ fn parse_f64_token: (tok :&str) :f64 {
             break
         }
     }
-    if i < n && bytes::get_str_u8(tok, i) == 46 {
+    if i < n && bytes::get::str::u8(tok, i) == 46 {
         set i = i + 1
         while i < n {
-            set c = bytes::get_str_u8(tok, i)
+            set c = bytes::get::str::u8(tok, i)
             if is_digit(c) {
                 if !saturated {
                     if mant <= 922337203685477580 {
@@ -331,17 +331,17 @@ fn parse_f64_token: (tok :&str) :f64 {
     set exp = 0 :i64 mut
     set esign = 1 :i64 mut
     if i < n {
-        set e = bytes::get_str_u8(tok, i)
+        set e = bytes::get::str::u8(tok, i)
         if e == 101 || e == 69 {
             set i = i + 1
-            if i < n && bytes::get_str_u8(tok, i) == 45 {
+            if i < n && bytes::get::str::u8(tok, i) == 45 {
                 set esign = -1
                 set i = i + 1
-            } elif i < n && bytes::get_str_u8(tok, i) == 43 {
+            } elif i < n && bytes::get::str::u8(tok, i) == 43 {
                 set i = i + 1
             }
-            while i < n && is_digit(bytes::get_str_u8(tok, i)) {
-                set exp = exp * 10 + (bytes::get_str_u8(tok, i) - 48)
+            while i < n && is_digit(bytes::get::str::u8(tok, i)) {
+                set exp = exp * 10 + (bytes::get::str::u8(tok, i) - 48)
                 set i = i + 1
             }
         }
@@ -378,7 +378,7 @@ fn jskip: (s :&str, st :i64) {
     set pos = pst_pos(st) mut
     set len = pst_len(st)
     while pos < len {
-        set c = bytes::get_str_u8(s, pos)
+        set c = bytes::get::str::u8(s, pos)
         if c == 32 || c == 9 || c == 10 || c == 13 {
             set pos = pos + 1
         } else {
@@ -391,12 +391,12 @@ fn jskip: (s :&str, st :i64) {
 fn jpeek: (s :&str, st :i64) :i64 {
     set pos = pst_pos(st)
     if pos >= pst_len(st) { return -1 }
-    return bytes::get_str_u8(s, pos)
+    return bytes::get::str::u8(s, pos)
 }
 
 fn jliteral: (s :&str, st :i64, lit :&str, value :i64) :i64 {
     set pos = pst_pos(st)
-    set n = bytes::str_len(lit)
+    set n = bytes::str::len(lit)
     if pos + n > pst_len(st) {
         pst_fail(st, pos)
         return base::null()
@@ -404,7 +404,7 @@ fn jliteral: (s :&str, st :i64, lit :&str, value :i64) :i64 {
     set i = 0 :i64 mut
     while i < n {
         set off = pos + i
-        if bytes::get_str_u8(s, off) != bytes::get_str_u8(lit, i) {
+        if bytes::get::str::u8(s, off) != bytes::get::str::u8(lit, i) {
             pst_fail(st, pos)
             return base::null()
         }
@@ -416,7 +416,7 @@ fn jliteral: (s :&str, st :i64, lit :&str, value :i64) :i64 {
 
 fn jstring_raw: (s :&str, st :i64) :str {
     set pos = pst_pos(st) mut
-    if pos >= pst_len(st) || bytes::get_str_u8(s, pos) != 34 {
+    if pos >= pst_len(st) || bytes::get::str::u8(s, pos) != 34 {
         pst_fail(st, pos)
         return ""
     }
@@ -425,7 +425,7 @@ fn jstring_raw: (s :&str, st :i64) :str {
     set len = pst_len(st)
     set closed = false :bool mut
     while pos < len {
-        set c = bytes::get_str_u8(s, pos)
+        set c = bytes::get::str::u8(s, pos)
         if c == 34 {
             set pos = pos + 1
             set closed = true
@@ -434,15 +434,15 @@ fn jstring_raw: (s :&str, st :i64) :str {
         if c == 92 {
             set pos = pos + 1
             if pos >= len { break }
-            set e = bytes::get_str_u8(s, pos)
-if e == 34 { buffer::push_u8(out, 34)
-                set pos = pos + 1 } elif e == 92 { buffer::push_u8(out, 92)
-                set pos = pos + 1 } elif e == 47 { buffer::push_u8(out, 47)
-                set pos = pos + 1 } elif e == 98 { buffer::push_u8(out, 8)
-                set pos = pos + 1 } elif e == 102 { buffer::push_u8(out, 12)
-                set pos = pos + 1 } elif e == 110 { buffer::push_u8(out, 10)
-                set pos = pos + 1 } elif e == 114 { buffer::push_u8(out, 13)
-                set pos = pos + 1 } elif e == 116 { buffer::push_u8(out, 9)
+            set e = bytes::get::str::u8(s, pos)
+if e == 34 { buffer::push::u8(out, 34)
+                set pos = pos + 1 } elif e == 92 { buffer::push::u8(out, 92)
+                set pos = pos + 1 } elif e == 47 { buffer::push::u8(out, 47)
+                set pos = pos + 1 } elif e == 98 { buffer::push::u8(out, 8)
+                set pos = pos + 1 } elif e == 102 { buffer::push::u8(out, 12)
+                set pos = pos + 1 } elif e == 110 { buffer::push::u8(out, 10)
+                set pos = pos + 1 } elif e == 114 { buffer::push::u8(out, 13)
+                set pos = pos + 1 } elif e == 116 { buffer::push::u8(out, 9)
                 set pos = pos + 1 } elif e == 117 {
                 if pos + 5 > len {
                     pst_fail(st, pos)
@@ -455,7 +455,7 @@ if e == 34 { buffer::push_u8(out, 34)
                 }
                 set pos = pos + 5
                 if cp >= 55296 && cp <= 56319 {
-                    if pos + 6 <= len && bytes::get_str_u8(s, pos) == 92 && bytes::get_str_u8(s, pos + 1) == 117 {
+                    if pos + 6 <= len && bytes::get::str::u8(s, pos) == 92 && bytes::get::str::u8(s, pos + 1) == 117 {
                         set low = read_hex4(s, pos + 2)
                         if low >= 56320 && low <= 57343 {
                             set combined = 65536 + ((cp - 55296) << 10) + (low - 56320)
@@ -484,12 +484,12 @@ if e == 34 { buffer::push_u8(out, 34)
                 pst_fail(st, pos)
                 break
             }
-            buffer::push_u8(out, c)
+            buffer::push::u8(out, c)
             set pos = pos + 1
         }
     }
     if !closed { pst_fail(st, pos) }
-    set text = buffer::to_str(out)
+    set text = buffer::to::str(out)
     buffer::free(out)
     if pst_failed(st) { return "" }
     pst_set_pos(st, pos)
@@ -500,7 +500,7 @@ fn read_hex4: (s :&str, pos :i64) :i64 {
     set acc = 0 :i64 mut
     set i = 0 :i64 mut
     while i < 4 {
-        set c = bytes::get_str_u8(s, pos + i)
+        set c = bytes::get::str::u8(s, pos + i)
         set d = hex_digit(c)
         if d < 0 { return -1 }
         set acc = acc * 16 + d
@@ -514,7 +514,7 @@ fn jnumber: (s :&str, st :i64) :i64 {
     set pos = start mut
     set len = pst_len(st)
     while pos < len {
-        set c = bytes::get_str_u8(s, pos)
+        set c = bytes::get::str::u8(s, pos)
         if is_digit(c) || c == 45 || c == 43 || c == 46 || c == 101 || c == 69 {
             set pos = pos + 1
         } else {
@@ -544,21 +544,21 @@ fn jnumber: (s :&str, st :i64) :i64 {
 }
 
 fn decimal_digits: (tok :&str) :i64 {
-    set n = bytes::str_len(tok)
+    set n = bytes::str::len(tok)
     set i = 0 :i64 mut
     set count = 0 :i64 mut
     while i < n {
-        if is_digit(bytes::get_str_u8(tok, i)) { set count = count + 1 }
+        if is_digit(bytes::get::str::u8(tok, i)) { set count = count + 1 }
         set i = i + 1
     }
     return count
 }
 
 fn json_number_is_float: (tok :&str) :bool {
-    set n = bytes::str_len(tok)
+    set n = bytes::str::len(tok)
     set i = 0 :i64 mut
     while i < n {
-        set c = bytes::get_str_u8(tok, i)
+        set c = bytes::get::str::u8(tok, i)
         if c == 46 || c == 101 || c == 69 { return true }
         set i = i + 1
     }
@@ -566,33 +566,33 @@ fn json_number_is_float: (tok :&str) :bool {
 }
 
 fn json_number_ok: (tok :&str) :bool {
-    set n = bytes::str_len(tok)
+    set n = bytes::str::len(tok)
     if n == 0 { return false }
     set i = 0 :i64 mut
-    if bytes::get_str_u8(tok, i) == 45 {
+    if bytes::get::str::u8(tok, i) == 45 {
         set i = i + 1
         if i >= n { return false }
     }
     set int_start = i
-    while i < n && is_digit(bytes::get_str_u8(tok, i)) { set i = i + 1 }
+    while i < n && is_digit(bytes::get::str::u8(tok, i)) { set i = i + 1 }
     if i == int_start { return false }
-    if bytes::get_str_u8(tok, int_start) == 48 && i - int_start > 1 { return false }
-    if i < n && bytes::get_str_u8(tok, i) == 46 {
+    if bytes::get::str::u8(tok, int_start) == 48 && i - int_start > 1 { return false }
+    if i < n && bytes::get::str::u8(tok, i) == 46 {
         set i = i + 1
         set frac_start = i
-        while i < n && is_digit(bytes::get_str_u8(tok, i)) { set i = i + 1 }
+        while i < n && is_digit(bytes::get::str::u8(tok, i)) { set i = i + 1 }
         if i == frac_start { return false }
     }
     if i < n {
-        set c = bytes::get_str_u8(tok, i)
+        set c = bytes::get::str::u8(tok, i)
         if c != 101 && c != 69 { return false }
         set i = i + 1
         if i < n {
-            set sign = bytes::get_str_u8(tok, i)
+            set sign = bytes::get::str::u8(tok, i)
             if sign == 43 || sign == 45 { set i = i + 1 }
         }
         set exp_start = i
-        while i < n && is_digit(bytes::get_str_u8(tok, i)) { set i = i + 1 }
+        while i < n && is_digit(bytes::get::str::u8(tok, i)) { set i = i + 1 }
         if i == exp_start { return false }
     }
     return i == n
@@ -611,7 +611,7 @@ fn jvalue: (s :&str, st :i64) :i64 {
         pst_leave(st)
         return base::null()
     }
-    set c = bytes::get_str_u8(s, pos)
+    set c = bytes::get::str::u8(s, pos)
     set v = base::null() :i64 mut
     if c == 123 { set v = jobject(s, st) } elif c == 91 { set v = jarray(s, st) } elif c == 34 {
         set text = jstring_raw(s, st)
@@ -637,7 +637,7 @@ fn jarray: (s :&str, st :i64) :i64 {
     while true {
         set v = jvalue(s, st)
         if pst_failed(st) { return out }
-        set out = base::array_push(out, v)
+        set out = base::array::push(out, v)
         jskip(s, st)
         if pst_failed(st) { return out }
         set c = jpeek(s, st)
@@ -685,7 +685,7 @@ fn jobject: (s :&str, st :i64) :i64 {
         pst_set_pos(st, pst_pos(st) + 1)
         set v = jvalue(s, st)
         if pst_failed(st) { return out }
-        set out = base::object_set(out, key, v)
+        set out = base::object::set(out, key, v)
         jskip(s, st)
         if pst_failed(st) { return out }
         set c = jpeek(s, st)
@@ -707,7 +707,7 @@ fn jobject: (s :&str, st :i64) :i64 {
     return out
 }
 
-pub fn json_decode: (s :str) :i64 {
+pub fn json::decode: (s :str) :i64 {
     set st = pst_new(s)
     if st == 0 { return base::error("JSON: out of memory") }
     jskip(s, st)
@@ -728,33 +728,33 @@ pub fn json_decode: (s :str) :i64 {
 // ── JSON writer ─────────────────────────────────────────────────
 
 fn jenc_string: (b :i64, s :&str) {
-    set n = bytes::str_len(s)
-    buffer::push_u8(b, 34)
+    set n = bytes::str::len(s)
+    buffer::push::u8(b, 34)
     set i = 0 :i64 mut
     while i < n {
-        set c = bytes::get_str_u8(s, i)
+        set c = bytes::get::str::u8(s, i)
         if c == 34 {
-            buffer::push_str(b, "\\\"")
+            buffer::push::str(b, "\\\"")
         } elif c == 92 {
-            buffer::push_str(b, "\\\\")
+            buffer::push::str(b, "\\\\")
         } elif c == 8 {
-            buffer::push_str(b, "\\b")
+            buffer::push::str(b, "\\b")
         } elif c == 12 {
-            buffer::push_str(b, "\\f")
+            buffer::push::str(b, "\\f")
         } elif c == 10 {
-            buffer::push_str(b, "\\n")
+            buffer::push::str(b, "\\n")
         } elif c == 13 {
-            buffer::push_str(b, "\\r")
+            buffer::push::str(b, "\\r")
         } elif c == 9 {
-            buffer::push_str(b, "\\t")
+            buffer::push::str(b, "\\t")
         } elif c < 32 {
             push_hex4(b, c)
         } else {
-            buffer::push_u8(b, c)
+            buffer::push::u8(b, c)
         }
         set i = i + 1
     }
-    buffer::push_u8(b, 34)
+    buffer::push::u8(b, 34)
 }
 
 fn jfloat_finite: (v :f64) :bool {
@@ -774,116 +774,116 @@ fn jfloat_text: (v :f64) :str {
 
 fn jenc_value: (b :i64, v :i64, pretty :bool, unit :&str, level :i64) {
     set k = base::kind(v)
-    if k == base::K_NULL() {
-        buffer::push_str(b, "null")
+    if k == base::K::NULL() {
+        buffer::push::str(b, "null")
         return
     }
-    if k == base::K_BOOL() {
-        if base::as_bool(v) { buffer::push_str(b, "true") } else { buffer::push_str(b, "false") }
+    if k == base::K::BOOL() {
+        if base::as::bool(v) { buffer::push::str(b, "true") } else { buffer::push::str(b, "false") }
         return
     }
-    if k == base::K_INT() {
-        buffer::push_i64(b, base::as_int(v))
+    if k == base::K::INT() {
+        buffer::push::i64(b, base::as::int(v))
         return
     }
-    if k == base::K_FLOAT() {
-        set f = base::as_float(v)
-        if !jfloat_finite(f) { buffer::push_str(b, "null") } else { buffer::push_str(b, jfloat_text(f)) }
+    if k == base::K::FLOAT() {
+        set f = base::as::float(v)
+        if !jfloat_finite(f) { buffer::push::str(b, "null") } else { buffer::push::str(b, jfloat_text(f)) }
         return
     }
-    if k == base::K_STRING() {
-        jenc_string(b, base::as_string(v))
+    if k == base::K::STRING() {
+        jenc_string(b, base::as::string(v))
         return
     }
-    if k == base::K_ERROR() {
-        jenc_string(b, base::as_string(v))
+    if k == base::K::ERROR() {
+        jenc_string(b, base::as::string(v))
         return
     }
-    if k == base::K_BYTES() {
+    if k == base::K::BYTES() {
         // JSON has no byte type. An array of integers is the only lossless,
         // dependency-free representation, and it is what every decoder that
         // accepts it expects.
-        buffer::push_u8(b, 91)
-        set n = base::as_bytes_len(v)
+        buffer::push::u8(b, 91)
+        set n = base::as::bytes::len(v)
         set i = 0 :i64 mut
         while i < n {
-            if i > 0 { buffer::push_u8(b, 44) }
-            buffer::push_i64(b, bytes::get_u8(base::as_bytes_ptr(v), i))
+            if i > 0 { buffer::push::u8(b, 44) }
+            buffer::push::i64(b, bytes::get::u8(base::as::bytes::ptr(v), i))
             set i = i + 1
         }
-        buffer::push_u8(b, 93)
+        buffer::push::u8(b, 93)
         return
     }
-    if k == base::K_ARRAY() {
-        set n = base::array_len(v)
-        buffer::push_u8(b, 91)
+    if k == base::K::ARRAY() {
+        set n = base::array::len(v)
+        buffer::push::u8(b, 91)
         if n == 0 {
-            buffer::push_u8(b, 93)
+            buffer::push::u8(b, 93)
             return
         }
         set i = 0 :i64 mut
         while i < n {
-            if i > 0 { buffer::push_u8(b, 44) }
+            if i > 0 { buffer::push::u8(b, 44) }
             if pretty {
-                buffer::push_u8(b, 10)
-                buffer::push_str(b, str::repeat(unit, level + 1))
+                buffer::push::u8(b, 10)
+                buffer::push::str(b, str::repeat(unit, level + 1))
             }
-            jenc_value(b, base::array_get(v, i), pretty, unit, level + 1)
+            jenc_value(b, base::array::get(v, i), pretty, unit, level + 1)
             set i = i + 1
         }
         if pretty {
-            buffer::push_u8(b, 10)
-            buffer::push_str(b, str::repeat(unit, level))
+            buffer::push::u8(b, 10)
+            buffer::push::str(b, str::repeat(unit, level))
         }
-        buffer::push_u8(b, 93)
+        buffer::push::u8(b, 93)
         return
     }
-    if k == base::K_OBJECT() {
-        set n = base::object_len(v)
-        buffer::push_u8(b, 123)
+    if k == base::K::OBJECT() {
+        set n = base::object::len(v)
+        buffer::push::u8(b, 123)
         if n == 0 {
-            buffer::push_u8(b, 125)
+            buffer::push::u8(b, 125)
             return
         }
         set i = 0 :i64 mut
         while i < n {
-            if i > 0 { buffer::push_u8(b, 44) }
+            if i > 0 { buffer::push::u8(b, 44) }
             if pretty {
-                buffer::push_u8(b, 10)
-                buffer::push_str(b, str::repeat(unit, level + 1))
+                buffer::push::u8(b, 10)
+                buffer::push::str(b, str::repeat(unit, level + 1))
             }
-            jenc_string(b, base::object_key_at(v, i))
-            buffer::push_u8(b, 58)
-            if pretty { buffer::push_u8(b, 32) }
-            jenc_value(b, base::object_value_at(v, i), pretty, unit, level + 1)
+            jenc_string(b, base::object::key::at(v, i))
+            buffer::push::u8(b, 58)
+            if pretty { buffer::push::u8(b, 32) }
+            jenc_value(b, base::object::value::at(v, i), pretty, unit, level + 1)
             set i = i + 1
         }
         if pretty {
-            buffer::push_u8(b, 10)
-            buffer::push_str(b, str::repeat(unit, level))
+            buffer::push::u8(b, 10)
+            buffer::push::str(b, str::repeat(unit, level))
         }
-        buffer::push_u8(b, 125)
+        buffer::push::u8(b, 125)
         return
     }
-    buffer::push_str(b, "null")
+    buffer::push::str(b, "null")
 }
 
-pub fn json_encode: (v :i64) :str {
+pub fn json::encode: (v :i64) :str {
     set b = buffer::new(128)
     if b == 0 { return "" }
     jenc_value(b, v, false, "", 0)
-    set out = buffer::to_str(b)
+    set out = buffer::to::str(b)
     buffer::free(b)
     return out
 }
 
-pub fn json_encode_pretty: (v :i64, indent :str) :str {
+pub fn json::encode::pretty: (v :i64, indent :str) :str {
     set unit = indent mut
-    if bytes::str_len(unit) == 0 { set unit = "  " }
+    if bytes::str::len(unit) == 0 { set unit = "  " }
     set b = buffer::new(128)
     if b == 0 { return "" }
     jenc_value(b, v, true, unit, 0)
-    set out = buffer::to_str(b)
+    set out = buffer::to::str(b)
     buffer::free(b)
     return out
 }
@@ -900,7 +900,7 @@ fn tskip_inline: (s :&str, st :i64) {
     set pos = pst_pos(st) mut
     set len = pst_len(st)
     while pos < len {
-        set c = bytes::get_str_u8(s, pos)
+        set c = bytes::get::str::u8(s, pos)
         if c == 32 || c == 9 { set pos = pos + 1 } else { break }
     }
     pst_set_pos(st, pos)
@@ -910,11 +910,11 @@ fn tskip_all: (s :&str, st :i64) {
     set pos = pst_pos(st) mut
     set len = pst_len(st)
     while pos < len {
-        set c = bytes::get_str_u8(s, pos)
+        set c = bytes::get::str::u8(s, pos)
         if c == 32 || c == 9 || c == 13 || c == 10 {
             set pos = pos + 1
         } elif c == 35 {
-            while pos < len && bytes::get_str_u8(s, pos) != 10 { set pos = pos + 1 }
+            while pos < len && bytes::get::str::u8(s, pos) != 10 { set pos = pos + 1 }
         } else {
             break
         }
@@ -925,7 +925,7 @@ fn tskip_all: (s :&str, st :i64) {
 fn tpeek: (s :&str, st :i64) :i64 {
     set pos = pst_pos(st)
     if pos >= pst_len(st) { return -1 }
-    return bytes::get_str_u8(s, pos)
+    return bytes::get::str::u8(s, pos)
 }
 
 fn tis_bare_key: (c :i64) :bool {
@@ -943,7 +943,7 @@ fn tkey: (s :&str, st :i64) :str {
     set pos = pst_pos(st) mut
     set start = pos
     set len = pst_len(st)
-    while pos < len && tis_bare_key(bytes::get_str_u8(s, pos)) {
+    while pos < len && tis_bare_key(bytes::get::str::u8(s, pos)) {
         set pos = pos + 1
     }
     if pos == start {
@@ -960,7 +960,7 @@ fn tkey_path: (s :&str, st :i64) :i64 {
         tskip_inline(s, st)
         set key = tkey(s, st)
         if pst_failed(st) { return out }
-        set out = base::array_push(out, base::string(key))
+        set out = base::array::push(out, base::string(key))
         tskip_inline(s, st)
         if tpeek(s, st) == 46 {
             pst_set_pos(st, pst_pos(st) + 1)
@@ -977,18 +977,18 @@ fn tkey_path: (s :&str, st :i64) :i64 {
 // table).
 fn tdescend: (root :i64, path :i64, create_last :bool) :i64 {
     set current = root mut
-    set n = base::array_len(path)
+    set n = base::array::len(path)
     set i = 0 :i64 mut
     while i < n {
-        set key = base::as_string(base::array_get(path, i))
+        set key = base::as::string(base::array::get(path, i))
         if i == n - 1 && !create_last {
             return current
         }
-        if base::object_has(current, &key) && base::is_object(base::object_get(current, &key)) {
-            set current = base::object_get(current, &key)
+        if base::object::has(current, &key) && base::is::object(base::object::get(current, &key)) {
+            set current = base::object::get(current, &key)
         } else {
             set child = base::object()
-            set current = base::object_set(current, key, child)
+            set current = base::object::set(current, key, child)
             set current = child
         }
         set i = i + 1
@@ -997,19 +997,19 @@ fn tdescend: (root :i64, path :i64, create_last :bool) :i64 {
 }
 
 fn tset_path: (root :i64, path :i64, value :i64) {
-    set n = base::array_len(path)
+    set n = base::array::len(path)
     if n == 0 { return }
     set parent = tdescend(root, path, false) mut
-    set key = base::as_string(base::array_get(path, n - 1))
-    set parent = base::object_set(parent, key, value)
+    set key = base::as::string(base::array::get(path, n - 1))
+    set parent = base::object::set(parent, key, value)
 }
 
 fn tstring_basic: (s :&str, st :i64) :str {
     set pos = pst_pos(st) mut
-if bytes::get_str_u8(s, pos) != 34 { pst_fail(st, pos)
+if bytes::get::str::u8(s, pos) != 34 { pst_fail(st, pos)
         return "" }
     // Triple-quoted form.
-    if pos + 2 < pst_len(st) && bytes::get_str_u8(s, pos + 1) == 34 && bytes::get_str_u8(s, pos + 2) == 34 {
+    if pos + 2 < pst_len(st) && bytes::get::str::u8(s, pos + 1) == 34 && bytes::get::str::u8(s, pos + 2) == 34 {
         return tstring_multiline(s, st, true)
     }
     set pos = pos + 1
@@ -1017,7 +1017,7 @@ if bytes::get_str_u8(s, pos) != 34 { pst_fail(st, pos)
     set len = pst_len(st)
     set closed = false :bool mut
     while pos < len {
-        set c = bytes::get_str_u8(s, pos)
+        set c = bytes::get::str::u8(s, pos)
         if c == 34 {
             set pos = pos + 1
             set closed = true
@@ -1026,14 +1026,14 @@ if bytes::get_str_u8(s, pos) != 34 { pst_fail(st, pos)
         if c == 92 {
             set pos = pos + 1
             if pos >= len { break }
-            set e = bytes::get_str_u8(s, pos)
-if e == 34 { buffer::push_u8(out, 34)
-                set pos = pos + 1 } elif e == 92 { buffer::push_u8(out, 92)
-                set pos = pos + 1 } elif e == 98 { buffer::push_u8(out, 8)
-                set pos = pos + 1 } elif e == 102 { buffer::push_u8(out, 12)
-                set pos = pos + 1 } elif e == 110 { buffer::push_u8(out, 10)
-                set pos = pos + 1 } elif e == 114 { buffer::push_u8(out, 13)
-                set pos = pos + 1 } elif e == 116 { buffer::push_u8(out, 9)
+            set e = bytes::get::str::u8(s, pos)
+if e == 34 { buffer::push::u8(out, 34)
+                set pos = pos + 1 } elif e == 92 { buffer::push::u8(out, 92)
+                set pos = pos + 1 } elif e == 98 { buffer::push::u8(out, 8)
+                set pos = pos + 1 } elif e == 102 { buffer::push::u8(out, 12)
+                set pos = pos + 1 } elif e == 110 { buffer::push::u8(out, 10)
+                set pos = pos + 1 } elif e == 114 { buffer::push::u8(out, 13)
+                set pos = pos + 1 } elif e == 116 { buffer::push::u8(out, 9)
                 set pos = pos + 1 } elif e == 117 {
 if pos + 5 > len { pst_fail(st, pos)
                     break }
@@ -1048,7 +1048,7 @@ if pos + 9 > len { pst_fail(st, pos)
                 set cp = 0 :i64 mut
                 set i = 0 :i64 mut
                 while i < 8 {
-                    set d = hex_digit(bytes::get_str_u8(s, pos + 1 + i))
+                    set d = hex_digit(bytes::get::str::u8(s, pos + 1 + i))
 if d < 0 { set cp = -1
                         break }
                     set cp = cp * 16 + d
@@ -1067,12 +1067,12 @@ if cp < 0 { pst_fail(st, pos)
                 pst_fail(st, pos)
                 break
             }
-            buffer::push_u8(out, c)
+            buffer::push::u8(out, c)
             set pos = pos + 1
         }
     }
     if !closed { pst_fail(st, pos) }
-    set text = buffer::to_str(out)
+    set text = buffer::to::str(out)
     buffer::free(out)
     if pst_failed(st) { return "" }
     pst_set_pos(st, pos)
@@ -1081,16 +1081,16 @@ if cp < 0 { pst_fail(st, pos)
 
 fn tstring_literal: (s :&str, st :i64) :str {
     set pos = pst_pos(st) mut
-if bytes::get_str_u8(s, pos) != 39 { pst_fail(st, pos)
+if bytes::get::str::u8(s, pos) != 39 { pst_fail(st, pos)
         return "" }
-    if pos + 2 < pst_len(st) && bytes::get_str_u8(s, pos + 1) == 39 && bytes::get_str_u8(s, pos + 2) == 39 {
+    if pos + 2 < pst_len(st) && bytes::get::str::u8(s, pos + 1) == 39 && bytes::get::str::u8(s, pos + 2) == 39 {
         return tstring_multiline(s, st, false)
     }
     set pos = pos + 1
     set start = pos
     set len = pst_len(st)
     while pos < len {
-        set c = bytes::get_str_u8(s, pos)
+        set c = bytes::get::str::u8(s, pos)
         if c == 39 { break }
 if c == 10 || c == 13 { pst_fail(st, pos)
             return "" }
@@ -1107,18 +1107,18 @@ fn tstring_multiline: (s :&str, st :i64, escapes :bool) :str {
     set pos = pst_pos(st) + 3 mut
     set len = pst_len(st)
     // A newline immediately after the opening delimiter is trimmed.
-    if pos < len && bytes::get_str_u8(s, pos) == 13 { set pos = pos + 1 }
-    if pos < len && bytes::get_str_u8(s, pos) == 10 { set pos = pos + 1 }
+    if pos < len && bytes::get::str::u8(s, pos) == 13 { set pos = pos + 1 }
+    if pos < len && bytes::get::str::u8(s, pos) == 10 { set pos = pos + 1 }
     set out = buffer::new(64)
     set closed = false :bool mut
     while pos < len {
-        set c = bytes::get_str_u8(s, pos)
-        if c == 34 && pos + 2 < len && bytes::get_str_u8(s, pos + 1) == 34 && bytes::get_str_u8(s, pos + 2) == 34 {
+        set c = bytes::get::str::u8(s, pos)
+        if c == 34 && pos + 2 < len && bytes::get::str::u8(s, pos + 1) == 34 && bytes::get::str::u8(s, pos + 2) == 34 {
             set pos = pos + 3
             set closed = true
             break
         }
-        if c == 39 && pos + 2 < len && bytes::get_str_u8(s, pos + 1) == 39 && bytes::get_str_u8(s, pos + 2) == 39 {
+        if c == 39 && pos + 2 < len && bytes::get::str::u8(s, pos + 1) == 39 && bytes::get::str::u8(s, pos + 2) == 39 {
             set pos = pos + 3
             set closed = true
             break
@@ -1126,23 +1126,23 @@ fn tstring_multiline: (s :&str, st :i64, escapes :bool) :str {
         if escapes && c == 92 {
             set pos = pos + 1
             if pos >= len { break }
-            set e = bytes::get_str_u8(s, pos)
+            set e = bytes::get::str::u8(s, pos)
             if e == 10 || e == 13 {
                 // Line-ending backslash: trim the newline and all following
                 // whitespace, which is TOML's continuation rule.
-                if e == 13 && pos + 1 < len && bytes::get_str_u8(s, pos + 1) == 10 { set pos = pos + 1 }
+                if e == 13 && pos + 1 < len && bytes::get::str::u8(s, pos + 1) == 10 { set pos = pos + 1 }
                 set pos = pos + 1
                 while pos < len {
-                    set w = bytes::get_str_u8(s, pos)
+                    set w = bytes::get::str::u8(s, pos)
                     if w == 32 || w == 9 || w == 10 || w == 13 { set pos = pos + 1 } else { break }
                 }
-} elif e == 34 { buffer::push_u8(out, 34)
-                set pos = pos + 1 } elif e == 92 { buffer::push_u8(out, 92)
-                set pos = pos + 1 } elif e == 98 { buffer::push_u8(out, 8)
-                set pos = pos + 1 } elif e == 102 { buffer::push_u8(out, 12)
-                set pos = pos + 1 } elif e == 110 { buffer::push_u8(out, 10)
-                set pos = pos + 1 } elif e == 114 { buffer::push_u8(out, 13)
-                set pos = pos + 1 } elif e == 116 { buffer::push_u8(out, 9)
+} elif e == 34 { buffer::push::u8(out, 34)
+                set pos = pos + 1 } elif e == 92 { buffer::push::u8(out, 92)
+                set pos = pos + 1 } elif e == 98 { buffer::push::u8(out, 8)
+                set pos = pos + 1 } elif e == 102 { buffer::push::u8(out, 12)
+                set pos = pos + 1 } elif e == 110 { buffer::push::u8(out, 10)
+                set pos = pos + 1 } elif e == 114 { buffer::push::u8(out, 13)
+                set pos = pos + 1 } elif e == 116 { buffer::push::u8(out, 9)
                 set pos = pos + 1 } elif e == 117 {
 if pos + 5 > len { pst_fail(st, pos)
                     break }
@@ -1157,7 +1157,7 @@ if pos + 9 > len { pst_fail(st, pos)
                 set cp = 0 :i64 mut
                 set i = 0 :i64 mut
                 while i < 8 {
-                    set d = hex_digit(bytes::get_str_u8(s, pos + 1 + i))
+                    set d = hex_digit(bytes::get::str::u8(s, pos + 1 + i))
 if d < 0 { set cp = -1
                         break }
                     set cp = cp * 16 + d
@@ -1172,12 +1172,12 @@ if cp < 0 { pst_fail(st, pos)
                 break
             }
         } else {
-            buffer::push_u8(out, c)
+            buffer::push::u8(out, c)
             set pos = pos + 1
         }
     }
     if !closed { pst_fail(st, pos) }
-    set text = buffer::to_str(out)
+    set text = buffer::to::str(out)
     buffer::free(out)
     if pst_failed(st) { return "" }
     pst_set_pos(st, pos)
@@ -1195,7 +1195,7 @@ fn tarray: (s :&str, st :i64) :i64 {
     while true {
         set v = tvalue(s, st)
         if pst_failed(st) { return out }
-        set out = base::array_push(out, v)
+        set out = base::array::push(out, v)
         tskip_all(s, st)
         set c = tpeek(s, st)
         if c == 44 {
@@ -1262,7 +1262,7 @@ fn tscalar: (s :&str, st :i64) :i64 {
     set len = pst_len(st)
     set start = pos
     while pos < len {
-        set c = bytes::get_str_u8(s, pos)
+        set c = bytes::get::str::u8(s, pos)
         if c == 32 || c == 9 || c == 10 || c == 13 || c == 35 || c == 44 || c == 93 || c == 125 {
             break
         }
@@ -1291,17 +1291,17 @@ fn tscalar: (s :&str, st :i64) :i64 {
     if tlooks_like_date(tok) {
         return base::string(tok)
     }
-    if bytes::str_len(tok) > 2 && bytes::get_str_u8(tok, 0) == 48 {
-        set marker = bytes::get_str_u8(tok, 1)
+    if bytes::str::len(tok) > 2 && bytes::get::str::u8(tok, 0) == 48 {
+        set marker = bytes::get::str::u8(tok, 1)
         if marker == 120 || marker == 88 {
-            set hexpart = str::substr(tok, 2, bytes::str_len(tok) - 2)
+            set hexpart = str::substr(tok, 2, bytes::str::len(tok) - 2)
             return base::int(parse_u64_token(hexpart))
         }
         if marker == 111 || marker == 79 {
-            return base::int(tparse_base(str::substr(tok, 2, bytes::str_len(tok) - 2), 8))
+            return base::int(tparse_base(str::substr(tok, 2, bytes::str::len(tok) - 2), 8))
         }
         if marker == 98 || marker == 66 {
-            return base::int(tparse_base(str::substr(tok, 2, bytes::str_len(tok) - 2), 2))
+            return base::int(tparse_base(str::substr(tok, 2, bytes::str::len(tok) - 2), 2))
         }
     }
     if toml_number_is_float(tok) {
@@ -1320,11 +1320,11 @@ fn tscalar: (s :&str, st :i64) :i64 {
 }
 
 fn tparse_base: (tok :&str, base :i64) :i64 {
-    set n = bytes::str_len(tok)
+    set n = bytes::str::len(tok)
     set acc = 0 :i64 mut
     set i = 0 :i64 mut
     while i < n {
-        set c = bytes::get_str_u8(tok, i)
+        set c = bytes::get::str::u8(tok, i)
         if c != 95 {
             set d = hex_digit(c)
             if d < 0 || d >= base { return 0 }
@@ -1336,10 +1336,10 @@ fn tparse_base: (tok :&str, base :i64) :i64 {
 }
 
 fn toml_number_is_float: (tok :&str) :bool {
-    set n = bytes::str_len(tok)
+    set n = bytes::str::len(tok)
     set i = 0 :i64 mut
     while i < n {
-        set c = bytes::get_str_u8(tok, i)
+        set c = bytes::get::str::u8(tok, i)
         if c == 46 || c == 101 || c == 69 { return true }
         set i = i + 1
     }
@@ -1347,15 +1347,15 @@ fn toml_number_is_float: (tok :&str) :bool {
 }
 
 fn toml_number_ok: (tok :&str) :bool {
-    set n = bytes::str_len(tok)
+    set n = bytes::str::len(tok)
     if n == 0 { return false }
     set i = 0 :i64 mut
-    if bytes::get_str_u8(tok, i) == 45 || bytes::get_str_u8(tok, i) == 43 {
+    if bytes::get::str::u8(tok, i) == 45 || bytes::get::str::u8(tok, i) == 43 {
         set i = i + 1
     }
     set digits = 0 :i64 mut
     while i < n {
-        set c = bytes::get_str_u8(tok, i)
+        set c = bytes::get::str::u8(tok, i)
         if is_digit(c) || c == 95 {
             if is_digit(c) { set digits = digits + 1 }
             set i = i + 1
@@ -1367,14 +1367,14 @@ fn toml_number_ok: (tok :&str) :bool {
 }
 
 fn tlooks_like_date: (tok :&str) :bool {
-    set n = bytes::str_len(tok)
+    set n = bytes::str::len(tok)
     if n < 8 { return false }
     // A digit pair followed by '-' or ':' is a date/time, not arithmetic.
     set i = 0 :i64 mut
     while i + 2 < n {
-        set c = bytes::get_str_u8(tok, i)
-        if is_digit(c) && is_digit(bytes::get_str_u8(tok, i + 1)) {
-            set d = bytes::get_str_u8(tok, i + 2)
+        set c = bytes::get::str::u8(tok, i)
+        if is_digit(c) && is_digit(bytes::get::str::u8(tok, i + 1)) {
+            set d = bytes::get::str::u8(tok, i + 2)
             if d == 45 || d == 58 { return true }
         }
         set i = i + 1
@@ -1427,36 +1427,36 @@ fn ttable_header: (s :&str, st :i64, root :i64) :i64 {
         pst_fail(st, pst_pos(st))
         return root
     }
-    set n = base::array_len(path)
+    set n = base::array::len(path)
     if n == 0 {
         pst_fail(st, pst_pos(st))
         return root
     }
     set parent = tdescend(root, path, false) mut
-    set key = base::as_string(base::array_get(path, n - 1))
+    set key = base::as::string(base::array::get(path, n - 1))
     if is_array {
-        if !base::object_has(parent, &key) {
+        if !base::object::has(parent, &key) {
             set arr = base::array() mut
-            set parent = base::object_set(parent, key, arr)
+            set parent = base::object::set(parent, key, arr)
         }
-        set arr = base::object_get(parent, &key) mut
-        if !base::is_array(arr) {
+        set arr = base::object::get(parent, &key) mut
+        if !base::is::array(arr) {
             pst_fail(st, pst_pos(st))
             return root
         }
         set item = base::object()
-        set arr = base::array_push(arr, item)
+        set arr = base::array::push(arr, item)
         return item
     }
-    if base::object_has(parent, &key) && base::is_object(base::object_get(parent, &key)) {
-        return base::object_get(parent, &key)
+    if base::object::has(parent, &key) && base::is::object(base::object::get(parent, &key)) {
+        return base::object::get(parent, &key)
     }
     set table = base::object()
-    set parent = base::object_set(parent, key, table)
+    set parent = base::object::set(parent, key, table)
     return table
 }
 
-pub fn toml_decode: (s :str) :i64 {
+pub fn toml::decode: (s :str) :i64 {
     set st = pst_new(s)
     if st == 0 { return base::error("TOML: out of memory") }
     set root = base::object()
@@ -1466,7 +1466,7 @@ pub fn toml_decode: (s :str) :i64 {
         if pst_failed(st) { break }
         set pos = pst_pos(st)
         if pos >= pst_len(st) { break }
-        set c = bytes::get_str_u8(s, pos)
+        set c = bytes::get::str::u8(s, pos)
         if c == 91 {
             set current = ttable_header(s, st, root)
             if pst_failed(st) { break }
@@ -1484,7 +1484,7 @@ pub fn toml_decode: (s :str) :i64 {
             tset_path(current, path, v)
             tskip_inline(s, st)
             if tpeek(s, st) == 35 {
-                while pst_pos(st) < pst_len(st) && bytes::get_str_u8(s, pst_pos(st)) != 10 {
+                while pst_pos(st) < pst_len(st) && bytes::get::str::u8(s, pst_pos(st)) != 10 {
                     pst_set_pos(st, pst_pos(st) + 1)
                 }
             }
@@ -1502,11 +1502,11 @@ pub fn toml_decode: (s :str) :i64 {
 // ── TOML writer ─────────────────────────────────────────────────
 
 fn tkey_bare: (key :&str) :bool {
-    set n = bytes::str_len(key)
+    set n = bytes::str::len(key)
     if n == 0 { return false }
     set i = 0 :i64 mut
     while i < n {
-        if !tis_bare_key(bytes::get_str_u8(key, i)) { return false }
+        if !tis_bare_key(bytes::get::str::u8(key, i)) { return false }
         set i = i + 1
     }
     return true
@@ -1514,16 +1514,16 @@ fn tkey_bare: (key :&str) :bool {
 
 fn tenc_key: (b :i64, key :&str) {
     if tkey_bare(key) {
-        buffer::push_str(b, key)
+        buffer::push::str(b, key)
     } else {
         jenc_string(b, key)
     }
 }
 
 fn tenc_path: (b :i64, path :&str, key :&str) {
-    if bytes::str_len(path) > 0 {
-        buffer::push_str(b, path)
-        buffer::push_u8(b, 46)
+    if bytes::str::len(path) > 0 {
+        buffer::push::str(b, path)
+        buffer::push::u8(b, 46)
     }
     tenc_key(b, key)
 }
@@ -1541,118 +1541,118 @@ fn tfloat_text: (v :f64) :str {
 
 fn tenc_value: (b :i64, v :i64) {
     set k = base::kind(v)
-    if k == base::K_NULL() {
-        buffer::push_str(b, "\"\"")
+    if k == base::K::NULL() {
+        buffer::push::str(b, "\"\"")
         return
     }
-    if k == base::K_BOOL() {
-        if base::as_bool(v) { buffer::push_str(b, "true") } else { buffer::push_str(b, "false") }
+    if k == base::K::BOOL() {
+        if base::as::bool(v) { buffer::push::str(b, "true") } else { buffer::push::str(b, "false") }
         return
     }
-    if k == base::K_INT() {
-        buffer::push_i64(b, base::as_int(v))
+    if k == base::K::INT() {
+        buffer::push::i64(b, base::as::int(v))
         return
     }
-    if k == base::K_FLOAT() {
-        buffer::push_str(b, tfloat_text(base::as_float(v)))
+    if k == base::K::FLOAT() {
+        buffer::push::str(b, tfloat_text(base::as::float(v)))
         return
     }
-    if k == base::K_STRING() || k == base::K_ERROR() {
-        jenc_string(b, base::as_string(v))
+    if k == base::K::STRING() || k == base::K::ERROR() {
+        jenc_string(b, base::as::string(v))
         return
     }
-    if k == base::K_BYTES() {
-        buffer::push_u8(b, 91)
-        set n = base::as_bytes_len(v)
+    if k == base::K::BYTES() {
+        buffer::push::u8(b, 91)
+        set n = base::as::bytes::len(v)
         set i = 0 :i64 mut
         while i < n {
-            if i > 0 { buffer::push_str(b, ", ") }
-            buffer::push_i64(b, bytes::get_u8(base::as_bytes_ptr(v), i))
+            if i > 0 { buffer::push::str(b, ", ") }
+            buffer::push::i64(b, bytes::get::u8(base::as::bytes::ptr(v), i))
             set i = i + 1
         }
-        buffer::push_u8(b, 93)
+        buffer::push::u8(b, 93)
         return
     }
-    if k == base::K_ARRAY() {
-        buffer::push_u8(b, 91)
-        set n = base::array_len(v)
+    if k == base::K::ARRAY() {
+        buffer::push::u8(b, 91)
+        set n = base::array::len(v)
         set i = 0 :i64 mut
         while i < n {
-            if i > 0 { buffer::push_str(b, ", ") }
-            tenc_value(b, base::array_get(v, i))
+            if i > 0 { buffer::push::str(b, ", ") }
+            tenc_value(b, base::array::get(v, i))
             set i = i + 1
         }
-        buffer::push_u8(b, 93)
+        buffer::push::u8(b, 93)
         return
     }
-    if k == base::K_OBJECT() {
-        buffer::push_u8(b, 123)
-        set n = base::object_len(v)
+    if k == base::K::OBJECT() {
+        buffer::push::u8(b, 123)
+        set n = base::object::len(v)
         set i = 0 :i64 mut
         while i < n {
-            if i > 0 { buffer::push_str(b, ", ") }
-            tenc_key(b, base::object_key_at(v, i))
-            buffer::push_str(b, " = ")
-            tenc_value(b, base::object_value_at(v, i))
+            if i > 0 { buffer::push::str(b, ", ") }
+            tenc_key(b, base::object::key::at(v, i))
+            buffer::push::str(b, " = ")
+            tenc_value(b, base::object::value::at(v, i))
             set i = i + 1
         }
-        buffer::push_u8(b, 125)
+        buffer::push::u8(b, 125)
         return
     }
-    buffer::push_str(b, "\"\"")
+    buffer::push::str(b, "\"\"")
 }
 
 fn tis_array_of_tables: (v :i64) :bool {
-    if !base::is_array(v) { return false }
-    set n = base::array_len(v)
+    if !base::is::array(v) { return false }
+    set n = base::array::len(v)
     if n == 0 { return false }
     set i = 0 :i64 mut
     while i < n {
-        if !base::is_object(base::array_get(v, i)) { return false }
+        if !base::is::object(base::array::get(v, i)) { return false }
         set i = i + 1
     }
     return true
 }
 
 fn tenc_table: (b :i64, obj :i64, path :str) {
-    set n = base::object_len(obj)
+    set n = base::object::len(obj)
     set i = 0 :i64 mut
     // Scalars and arrays first: TOML requires a table's own keys before the
     // sub-tables that follow it.
     while i < n {
-        set key = base::object_key_at(obj, i)
-        set v = base::object_value_at(obj, i)
-        if !base::is_object(v) && !tis_array_of_tables(v) {
+        set key = base::object::key::at(obj, i)
+        set v = base::object::value::at(obj, i)
+        if !base::is::object(v) && !tis_array_of_tables(v) {
             tenc_key(b, key)
-            buffer::push_str(b, " = ")
+            buffer::push::str(b, " = ")
             tenc_value(b, v)
-            buffer::push_u8(b, 10)
+            buffer::push::u8(b, 10)
         }
         set i = i + 1
     }
     set i = 0
     while i < n {
-        set key = base::object_key_at(obj, i)
-        set v = base::object_value_at(obj, i)
-        if base::is_object(v) {
-            buffer::push_u8(b, 10)
-            buffer::push_u8(b, 91)
+        set key = base::object::key::at(obj, i)
+        set v = base::object::value::at(obj, i)
+        if base::is::object(v) {
+            buffer::push::u8(b, 10)
+            buffer::push::u8(b, 91)
             tenc_path(b, path, key)
-            buffer::push_str(b, "]\n")
+            buffer::push::str(b, "]\n")
             set child_path = key :str mut
-            if bytes::str_len(path) > 0 { set child_path = path + "." + key }
+            if bytes::str::len(path) > 0 { set child_path = path + "." + key }
             tenc_table(b, v, child_path)
         } elif tis_array_of_tables(v) {
             set child_path = key :str mut
-            if bytes::str_len(path) > 0 { set child_path = path + "." + key }
-            set count = base::array_len(v)
+            if bytes::str::len(path) > 0 { set child_path = path + "." + key }
+            set count = base::array::len(v)
             set j = 0 :i64 mut
             while j < count {
-                buffer::push_u8(b, 10)
-                buffer::push_str(b, "[[")
+                buffer::push::u8(b, 10)
+                buffer::push::str(b, "[[")
                 tenc_path(b, path, key)
-                buffer::push_str(b, "]]\n")
-                tenc_table(b, base::array_get(v, j), child_path)
+                buffer::push::str(b, "]]\n")
+                tenc_table(b, base::array::get(v, j), child_path)
                 set j = j + 1
             }
         }
@@ -1660,16 +1660,16 @@ fn tenc_table: (b :i64, obj :i64, path :str) {
     }
 }
 
-pub fn toml_encode: (v :i64) :str {
+pub fn toml::encode: (v :i64) :str {
     set b = buffer::new(128)
     if b == 0 { return "" }
-    if base::is_object(v) {
+    if base::is::object(v) {
         tenc_table(b, v, "")
     } else {
         tenc_value(b, v)
-        buffer::push_u8(b, 10)
+        buffer::push::u8(b, 10)
     }
-    set out = buffer::to_str(b)
+    set out = buffer::to::str(b)
     buffer::free(b)
     return out
 }
@@ -1705,17 +1705,17 @@ cons BIN_BYTES = 8
 cons BIN_ERROR = 9
 
 fn bput_u32: (b :i64, value :i64) {
-    buffer::push_u8(b, value & 255)
-    buffer::push_u8(b, (value >> 8) & 255)
-    buffer::push_u8(b, (value >> 16) & 255)
-    buffer::push_u8(b, (value >> 24) & 255)
+    buffer::push::u8(b, value & 255)
+    buffer::push::u8(b, (value >> 8) & 255)
+    buffer::push::u8(b, (value >> 16) & 255)
+    buffer::push::u8(b, (value >> 24) & 255)
 }
 
 fn bput_i64: (b :i64, value :i64) {
     set i = 0 :i64 mut
     while i < 8 {
         set shift = i * 8
-        buffer::push_u8(b, (value >> shift) & 255)
+        buffer::push::u8(b, (value >> shift) & 255)
         set i = i + 1
     }
 }
@@ -1723,85 +1723,85 @@ fn bput_i64: (b :i64, value :i64) {
 fn bput_bytes: (b :i64, data :&ptr, len :i64) {
     set i = 0 :i64 mut
     while i < len {
-        buffer::push_u8(b, bytes::get_u8(data, i))
+        buffer::push::u8(b, bytes::get::u8(data, i))
         set i = i + 1
     }
 }
 
 fn bin_value: (b :i64, v :i64) {
     set k = base::kind(v)
-    if k == base::K_NULL() {
-        buffer::push_u8(b, BIN_NULL)
+    if k == base::K::NULL() {
+        buffer::push::u8(b, BIN_NULL)
         return
     }
-    if k == base::K_BOOL() {
-        if base::as_bool(v) { buffer::push_u8(b, BIN_TRUE) } else { buffer::push_u8(b, BIN_FALSE) }
+    if k == base::K::BOOL() {
+        if base::as::bool(v) { buffer::push::u8(b, BIN_TRUE) } else { buffer::push::u8(b, BIN_FALSE) }
         return
     }
-    if k == base::K_INT() {
-        buffer::push_u8(b, BIN_INT)
-        bput_i64(b, base::as_int(v))
+    if k == base::K::INT() {
+        buffer::push::u8(b, BIN_INT)
+        bput_i64(b, base::as::int(v))
         return
     }
-    if k == base::K_FLOAT() {
-        buffer::push_u8(b, BIN_FLOAT)
-        bput_i64(b, bits_of_float(base::as_float(v)))
+    if k == base::K::FLOAT() {
+        buffer::push::u8(b, BIN_FLOAT)
+        bput_i64(b, bits_of_float(base::as::float(v)))
         return
     }
-    if k == base::K_STRING() {
-        set text = base::as_string(v)
-        buffer::push_u8(b, BIN_STRING)
-        bput_u32(b, bytes::str_len(text))
-        buffer::push_str(b, text)
+    if k == base::K::STRING() {
+        set text = base::as::string(v)
+        buffer::push::u8(b, BIN_STRING)
+        bput_u32(b, bytes::str::len(text))
+        buffer::push::str(b, text)
         return
     }
-    if k == base::K_ERROR() {
-        set text = base::as_string(v)
-        buffer::push_u8(b, BIN_ERROR)
-        bput_u32(b, bytes::str_len(text))
-        buffer::push_str(b, text)
+    if k == base::K::ERROR() {
+        set text = base::as::string(v)
+        buffer::push::u8(b, BIN_ERROR)
+        bput_u32(b, bytes::str::len(text))
+        buffer::push::str(b, text)
         return
     }
-    if k == base::K_BYTES() {
-        set len = base::as_bytes_len(v)
-        buffer::push_u8(b, BIN_BYTES)
+    if k == base::K::BYTES() {
+        set len = base::as::bytes::len(v)
+        buffer::push::u8(b, BIN_BYTES)
         bput_u32(b, len)
-        bput_bytes(b, base::as_bytes_ptr(v), len)
+        bput_bytes(b, base::as::bytes::ptr(v), len)
         return
     }
-    if k == base::K_ARRAY() {
-        set n = base::array_len(v)
-        buffer::push_u8(b, BIN_ARRAY)
+    if k == base::K::ARRAY() {
+        set n = base::array::len(v)
+        buffer::push::u8(b, BIN_ARRAY)
         bput_u32(b, n)
         set i = 0 :i64 mut
         while i < n {
-            bin_value(b, base::array_get(v, i))
+            bin_value(b, base::array::get(v, i))
             set i = i + 1
         }
         return
     }
-    if k == base::K_OBJECT() {
-        set n = base::object_len(v)
-        buffer::push_u8(b, BIN_OBJECT)
+    if k == base::K::OBJECT() {
+        set n = base::object::len(v)
+        buffer::push::u8(b, BIN_OBJECT)
         bput_u32(b, n)
         set i = 0 :i64 mut
         while i < n {
-            set key = base::object_key_at(v, i)
-            bput_u32(b, bytes::str_len(key))
-            buffer::push_str(b, key)
-            bin_value(b, base::object_value_at(v, i))
+            set key = base::object::key::at(v, i)
+            bput_u32(b, bytes::str::len(key))
+            buffer::push::str(b, key)
+            bin_value(b, base::object::value::at(v, i))
             set i = i + 1
         }
         return
     }
-    buffer::push_u8(b, BIN_NULL)
+    buffer::push::u8(b, BIN_NULL)
 }
 
 fn bits_of_float: (v :f64) :i64 {
     return bits::i64(v)
 }
 
-pub fn bin_encode: (v :i64) :i64 {
+pub fn bin::encode: (v :i64) :i64 {
     set b = buffer::new(128)
     if b == 0 { return base::error("binary: out of memory") }
     bin_value(b, v)
@@ -1810,7 +1810,7 @@ pub fn bin_encode: (v :i64) :i64 {
     return out
 }
 
-pub fn bin_encode_to_ptr: (v :i64, out :&mut ptr, out_len :&mut i64) {
+pub fn bin::encode::to::ptr: (v :i64, out :&mut ptr, out_len :&mut i64) {
     set b = buffer::new(128)
     if b == 0 {
         set *out = 0
@@ -1829,7 +1829,7 @@ pub fn bin_encode_to_ptr: (v :i64, out :&mut ptr, out_len :&mut i64) {
     set src = buffer::data(b)
     set i = 0 :i64 mut
     while i < n {
-        bytes::set_u8(raw, i, bytes::get_u8(src, i))
+        bytes::set::u8(raw, i, bytes::get::u8(src, i))
         set i = i + 1
     }
     set *out = raw
@@ -1849,7 +1849,7 @@ fn bneed: (st :i64, n :i64) :bool {
 fn bget_u8: (data :&ptr, st :i64) :i64 {
     if !bneed(st, 1) { return 0 }
     set pos = pst_pos(st)
-    set v = bytes::get_u8(data, pos)
+    set v = bytes::get::u8(data, pos)
     pst_set_pos(st, pos + 1)
     return v
 }
@@ -1857,10 +1857,10 @@ fn bget_u8: (data :&ptr, st :i64) :i64 {
 fn bget_u32: (data :&ptr, st :i64) :i64 {
     if !bneed(st, 4) { return 0 }
     set pos = pst_pos(st)
-    set b0 = bytes::get_u8(data, pos)
-    set b1 = bytes::get_u8(data, pos + 1)
-    set b2 = bytes::get_u8(data, pos + 2)
-    set b3 = bytes::get_u8(data, pos + 3)
+    set b0 = bytes::get::u8(data, pos)
+    set b1 = bytes::get::u8(data, pos + 1)
+    set b2 = bytes::get::u8(data, pos + 2)
+    set b3 = bytes::get::u8(data, pos + 3)
     pst_set_pos(st, pos + 4)
     return b0 + b1 * 256 + b2 * 65536 + b3 * 16777216
 }
@@ -1871,7 +1871,7 @@ fn bget_i64: (data :&ptr, st :i64) :i64 {
     set acc = 0 :i64 mut
     set i = 0 :i64 mut
     while i < 8 {
-        set byte = bytes::get_u8(data, pos + i)
+        set byte = bytes::get::u8(data, pos + i)
         set shift = i * 8
         set part = byte << shift
         set acc = acc + part
@@ -1886,8 +1886,8 @@ fn bget_str: (data :&ptr, st :i64) :str {
     if pst_failed(st) { return "" }
     if !bneed(st, n) { return "" }
     set pos = pst_pos(st)
-    set p = mire::aux::pal::ptr_add(data, pos)
-    set text = bytes::to_str(p, n)
+    set p = mire::aux::pal::ptr::add(data, pos)
+    set text = bytes::to::str(p, n)
     pst_set_pos(st, pos + n)
     return text
 }
@@ -1919,7 +1919,7 @@ fn bin_read: (data :&ptr, st :i64) :i64 {
         set n = bget_u32(data, st)
         if !pst_failed(st) && bneed(st, n) {
             set pos = pst_pos(st)
-            set p = mire::aux::pal::ptr_add(data, pos)
+            set p = mire::aux::pal::ptr::add(data, pos)
             set v = base::blob(p, n)
             pst_set_pos(st, pos + n)
         }
@@ -1929,7 +1929,7 @@ fn bin_read: (data :&ptr, st :i64) :i64 {
         set i = 0 :i64 mut
         while i < n && !pst_failed(st) {
             set item = bin_read(data, st)
-            if !pst_failed(st) { set arr = base::array_push(arr, item) }
+            if !pst_failed(st) { set arr = base::array::push(arr, item) }
             set i = i + 1
         }
         set v = arr
@@ -1941,7 +1941,7 @@ fn bin_read: (data :&ptr, st :i64) :i64 {
             set key = bget_str(data, st)
             if !pst_failed(st) {
                 set item = bin_read(data, st)
-                if !pst_failed(st) { set obj = base::object_set(obj, key, item) }
+                if !pst_failed(st) { set obj = base::object::set(obj, key, item) }
             }
             set i = i + 1
         }
@@ -1954,21 +1954,21 @@ fn bin_read: (data :&ptr, st :i64) :i64 {
     return v
 }
 
-pub fn bin_decode: (data :&ptr, len :i64) :i64 {
+pub fn bin::decode: (data :&ptr, len :i64) :i64 {
     set st = bytes::alloc(PST_SIZE)
     if st == 0 { return base::error("binary: out of memory") }
-    mire::aux::pal::write_u64(st, 0)
-    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(st, PST_LEN), len)
-    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(st, PST_ERR), 0)
-    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(st, PST_ERRPOS), 0)
-    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(st, PST_DEPTH), 0)
+    mire::aux::pal::write::u64(st, 0)
+    mire::aux::pal::write::u64(mire::aux::pal::ptr::add(st, PST_LEN), len)
+    mire::aux::pal::write::u64(mire::aux::pal::ptr::add(st, PST_ERR), 0)
+    mire::aux::pal::write::u64(mire::aux::pal::ptr::add(st, PST_ERRPOS), 0)
+    mire::aux::pal::write::u64(mire::aux::pal::ptr::add(st, PST_DEPTH), 0)
     set state = st :i64
     set v = bin_read(data, state)
     if !pst_failed(state) && pst_pos(state) != len {
         pst_fail(state, pst_pos(state))
     }
     if pst_failed(state) {
-        set pos = mire::aux::pal::read_u64(mire::aux::pal::ptr_add(st, PST_ERRPOS))
+        set pos = mire::aux::pal::read::u64(mire::aux::pal::ptr::add(st, PST_ERRPOS))
         set msg = "invalid binary value at byte " + str::from::i64(pos)
         bytes::free(st)
         return base::error(msg)

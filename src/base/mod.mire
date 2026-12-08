@@ -26,15 +26,15 @@ cons KIND_OBJECT = 6
 cons KIND_BYTES = 7
 cons KIND_ERROR = 8
 
-pub fn K_NULL: () :i64 { return 0 }
-pub fn K_BOOL: () :i64 { return 1 }
-pub fn K_INT: () :i64 { return 2 }
-pub fn K_FLOAT: () :i64 { return 3 }
-pub fn K_STRING: () :i64 { return 4 }
-pub fn K_ARRAY: () :i64 { return 5 }
-pub fn K_OBJECT: () :i64 { return 6 }
-pub fn K_BYTES: () :i64 { return 7 }
-pub fn K_ERROR: () :i64 { return 8 }
+pub fn K::NULL: () :i64 { return 0 }
+pub fn K::BOOL: () :i64 { return 1 }
+pub fn K::INT: () :i64 { return 2 }
+pub fn K::FLOAT: () :i64 { return 3 }
+pub fn K::STRING: () :i64 { return 4 }
+pub fn K::ARRAY: () :i64 { return 5 }
+pub fn K::OBJECT: () :i64 { return 6 }
+pub fn K::BYTES: () :i64 { return 7 }
+pub fn K::ERROR: () :i64 { return 8 }
 
 cons RECORD_SIZE = 64
 cons OFF_KIND = 0
@@ -46,16 +46,16 @@ cons OFF_KEYS = 40
 cons OFF_VALS = 48
 cons OFF_LEN = 56
 
-// Helper to write u64 at offset using mire::aux::pal::ptr_add (avoids bytes::write_u64 bug)
+// Helper to write u64 at offset using mire::aux::pal::ptr::add (avoids bytes::write::u64 bug)
 fn write_u64_off: (base :ptr, offset :i64, value :i64) {
-    set p = mire::aux::pal::ptr_add(base, offset)
-    mire::aux::pal::write_u64(p, value)
+    set p = mire::aux::pal::ptr::add(base, offset)
+    mire::aux::pal::write::u64(p, value)
 }
 
 // Helper to read u64 at offset
 fn read_u64_off: (base :ptr, offset :i64) :i64 {
-    set p = mire::aux::pal::ptr_add(base, offset)
-    return mire::aux::pal::read_u64(p)
+    set p = mire::aux::pal::ptr::add(base, offset)
+    return mire::aux::pal::read::u64(p)
 }
 
 // ── Array buffer management ─────────────────────────────────────
@@ -68,33 +68,33 @@ fn array_buf_alloc: (capacity :i64) :ptr {
     set size = 16 + capacity * 8
     set buf = bytes::alloc(size)
     set p = buf
-    mire::aux::pal::write_u64(p, capacity)  // capacity at offset 0
-    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(p, 8), 0)  // length at offset 8
+    mire::aux::pal::write::u64(p, capacity)  // capacity at offset 0
+    mire::aux::pal::write::u64(mire::aux::pal::ptr::add(p, 8), 0)  // length at offset 8
     return buf
 }
 
 fn array_buf_capacity: (buf :ptr) :i64 {
-    return mire::aux::pal::read_u64(buf)
+    return mire::aux::pal::read::u64(buf)
 }
 
 fn array_buf_length: (buf :ptr) :i64 {
-    return mire::aux::pal::read_u64(mire::aux::pal::ptr_add(buf, 8))
+    return mire::aux::pal::read::u64(mire::aux::pal::ptr::add(buf, 8))
 }
 
 fn array_buf_set_length: (buf :ptr, len :i64) {
-    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(buf, 8), len)
+    mire::aux::pal::write::u64(mire::aux::pal::ptr::add(buf, 8), len)
 }
 
 fn array_buf_get: (buf :ptr, index :i64) :i64 {
-    set data = mire::aux::pal::ptr_add(buf, 16)
-    set p = mire::aux::pal::ptr_add(data, index * 8)
-    return mire::aux::pal::read_u64(p)
+    set data = mire::aux::pal::ptr::add(buf, 16)
+    set p = mire::aux::pal::ptr::add(data, index * 8)
+    return mire::aux::pal::read::u64(p)
 }
 
 fn array_buf_set: (buf :ptr, index :i64, value :i64) {
-    set data = mire::aux::pal::ptr_add(buf, 16)
-    set p = mire::aux::pal::ptr_add(data, index * 8)
-    mire::aux::pal::write_u64(p, value)
+    set data = mire::aux::pal::ptr::add(buf, 16)
+    set p = mire::aux::pal::ptr::add(data, index * 8)
+    mire::aux::pal::write::u64(p, value)
 }
 
 fn array_buf_push: (buf :ptr, value :i64) :ptr {
@@ -149,55 +149,55 @@ fn object_buf_alloc: (capacity :i64) :ptr {
     set size = vals_off + capacity * 8
     set buf = bytes::alloc(size)
     set p = buf
-    mire::aux::pal::write_u64(p, capacity)
-    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(p, 8), 0)
+    mire::aux::pal::write::u64(p, capacity)
+    mire::aux::pal::write::u64(mire::aux::pal::ptr::add(p, 8), 0)
     return buf
 }
 
 fn object_buf_capacity: (buf :ptr) :i64 {
-    return mire::aux::pal::read_u64(buf)
+    return mire::aux::pal::read::u64(buf)
 }
 
 fn object_buf_length: (buf :ptr) :i64 {
-    return mire::aux::pal::read_u64(mire::aux::pal::ptr_add(buf, 8))
+    return mire::aux::pal::read::u64(mire::aux::pal::ptr::add(buf, 8))
 }
 
 fn object_buf_set_length: (buf :ptr, len :i64) {
-    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(buf, 8), len)
+    mire::aux::pal::write::u64(mire::aux::pal::ptr::add(buf, 8), len)
 }
 
 fn object_buf_get_key_ptr: (buf :ptr) :ptr {
-    return mire::aux::pal::ptr_add(buf, 16)
+    return mire::aux::pal::ptr::add(buf, 16)
 }
 
 fn object_buf_get_val_ptr: (buf :ptr) :ptr {
     set cap = object_buf_capacity(buf)
-    return mire::aux::pal::ptr_add(buf, 16 + cap * 8)
+    return mire::aux::pal::ptr::add(buf, 16 + cap * 8)
 }
 
 fn object_buf_get_key: (buf :ptr, index :i64) :ptr {
     set keys = object_buf_get_key_ptr(buf)
-    set p = mire::aux::pal::ptr_add(keys, index * 8)
-    set raw = mire::aux::pal::read_u64(p)
+    set p = mire::aux::pal::ptr::add(keys, index * 8)
+    set raw = mire::aux::pal::read::u64(p)
     return raw :ptr
 }
 
 fn object_buf_get_val: (buf :ptr, index :i64) :i64 {
     set vals = object_buf_get_val_ptr(buf)
-    set p = mire::aux::pal::ptr_add(vals, index * 8)
-    return mire::aux::pal::read_u64(p)
+    set p = mire::aux::pal::ptr::add(vals, index * 8)
+    return mire::aux::pal::read::u64(p)
 }
 
 fn object_buf_set_key: (buf :ptr, index :i64, key :ptr) {
     set keys = object_buf_get_key_ptr(buf)
-    set p = mire::aux::pal::ptr_add(keys, index * 8)
-    mire::aux::pal::write_u64(p, key :i64)
+    set p = mire::aux::pal::ptr::add(keys, index * 8)
+    mire::aux::pal::write::u64(p, key :i64)
 }
 
 fn object_buf_set_val: (buf :ptr, index :i64, value :i64) {
     set vals = object_buf_get_val_ptr(buf)
-    set p = mire::aux::pal::ptr_add(vals, index * 8)
-    mire::aux::pal::write_u64(p, value)
+    set p = mire::aux::pal::ptr::add(vals, index * 8)
+    mire::aux::pal::write::u64(p, value)
 }
 
 // Keys are raw blocks: a u64 byte length followed by the key bytes, with no
@@ -205,32 +205,32 @@ fn object_buf_set_val: (buf :ptr, index :i64, value :i64) {
 // permits `\u0000`) intact and keeps them independent of the managed-string
 // allocator, exactly like store_bytes for values.
 fn store_key: (s :&str) :ptr {
-    set n = bytes::str_len(s)
+    set n = bytes::str::len(s)
     set buf = bytes::alloc(8 + n)
     if buf == 0 { return buf }
-    mire::aux::pal::write_u64(buf, n)
-    set data = mire::aux::pal::ptr_add(buf, 8)
-    bytes::write_str_at(data, 0, s, n)
+    mire::aux::pal::write::u64(buf, n)
+    set data = mire::aux::pal::ptr::add(buf, 8)
+    bytes::write::str::at(data, 0, s, n)
     return buf
 }
 
 fn key_length: (block :ptr) :i64 {
-    return mire::aux::pal::read_u64(block)
+    return mire::aux::pal::read::u64(block)
 }
 
 fn key_as_str: (block :ptr) :str {
     set n = key_length(block)
-    set data = mire::aux::pal::ptr_add(block, 8)
-    return bytes::to_str(data, n)
+    set data = mire::aux::pal::ptr::add(block, 8)
+    return bytes::to::str(data, n)
 }
 
 fn key_equals: (block :ptr, key :&str) :bool {
     set n = key_length(block)
-    if n != bytes::str_len(key) { return false }
-    set data = mire::aux::pal::ptr_add(block, 8)
+    if n != bytes::str::len(key) { return false }
+    set data = mire::aux::pal::ptr::add(block, 8)
     set i = 0 :i64 mut
     while i < n {
-        if bytes::get_u8(data, i) != bytes::get_str_u8(key, i) { return false }
+        if bytes::get::u8(data, i) != bytes::get::str::u8(key, i) { return false }
         set i = i + 1
     }
     return true
@@ -263,8 +263,8 @@ fn object_buf_push: (buf :ptr, key :ptr, value :i64) :ptr {
     set size = vals_off + new_cap2 * 8
     set new_buf = bytes::alloc(size)
     set p = new_buf
-    mire::aux::pal::write_u64(p, new_cap2)
-    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(p, 8), len + 1)
+    mire::aux::pal::write::u64(p, new_cap2)
+    mire::aux::pal::write::u64(mire::aux::pal::ptr::add(p, 8), len + 1)
     // Copy existing
     set i = 0 :i64 mut
     while i < len {
@@ -288,8 +288,8 @@ fn object_buf_clone: (buf :ptr) :ptr {
     set size = vals_off + cap * 8
     set new_buf = bytes::alloc(size)
     set p = new_buf
-    mire::aux::pal::write_u64(p, cap)
-    mire::aux::pal::write_u64(mire::aux::pal::ptr_add(p, 8), len)
+    mire::aux::pal::write::u64(p, cap)
+    mire::aux::pal::write::u64(mire::aux::pal::ptr::add(p, 8), len)
     set i = 0 :i64 mut
     while i < len {
         set k = object_buf_get_key(buf, i)
@@ -348,11 +348,11 @@ pub fn float: (f :f64) :i64 {
 // goes out of scope, and the key or value turns into freed memory. Raw bytes
 // with an explicit length (kept in OFF_LEN) have no refcount to lose.
 fn store_bytes: (s :&str) :ptr {
-    set n = bytes::str_len(s)
+    set n = bytes::str::len(s)
     set buf = bytes::alloc(n + 1)
     if buf == 0 { return buf }
-    bytes::write_str_at(buf, 0, s, n)
-    bytes::set_u8(buf, n, 0)
+    bytes::write::str::at(buf, 0, s, n)
+    bytes::set::u8(buf, n, 0)
     return buf
 }
 
@@ -362,7 +362,7 @@ pub fn string: (s :str) :i64 {
     write_u64_off(base, OFF_KIND, KIND_STRING)
     set sp = store_bytes(s)
     write_u64_off(base, OFF_STRING, sp :i64)
-    write_u64_off(base, OFF_LEN, bytes::str_len(s))
+    write_u64_off(base, OFF_LEN, bytes::str::len(s))
     return h
 }
 
@@ -405,8 +405,8 @@ pub fn blob: (data :&ptr, length :i64) :i64 {
     set copy = bytes::alloc(length)
     set i = 0 :i64 mut
     while i < length {
-        set b = bytes::get_u8(data, i)
-        bytes::set_u8(copy, i, b)
+        set b = bytes::get::u8(data, i)
+        bytes::set::u8(copy, i, b)
         set i = i + 1
     }
     write_u64_off(base, OFF_STRING, copy :i64)
@@ -420,17 +420,17 @@ pub fn kind: (h :i64) :i64 {
     return read_u64_off(base, OFF_KIND)
 }
 
-pub fn is_null: (h :i64) :bool { return kind(h) == KIND_NULL }
-pub fn is_bool: (h :i64) :bool { return kind(h) == KIND_BOOL }
-pub fn is_int: (h :i64) :bool { return kind(h) == KIND_INT }
-pub fn is_float: (h :i64) :bool { return kind(h) == KIND_FLOAT }
-pub fn is_string: (h :i64) :bool { return kind(h) == KIND_STRING }
-pub fn is_array: (h :i64) :bool { return kind(h) == KIND_ARRAY }
-pub fn is_object: (h :i64) :bool { return kind(h) == KIND_OBJECT }
-pub fn is_bytes: (h :i64) :bool { return kind(h) == KIND_BYTES }
-pub fn is_error: (h :i64) :bool { return kind(h) == KIND_ERROR }
+pub fn is::null: (h :i64) :bool { return kind(h) == KIND_NULL }
+pub fn is::bool: (h :i64) :bool { return kind(h) == KIND_BOOL }
+pub fn is::int: (h :i64) :bool { return kind(h) == KIND_INT }
+pub fn is::float: (h :i64) :bool { return kind(h) == KIND_FLOAT }
+pub fn is::string: (h :i64) :bool { return kind(h) == KIND_STRING }
+pub fn is::array: (h :i64) :bool { return kind(h) == KIND_ARRAY }
+pub fn is::object: (h :i64) :bool { return kind(h) == KIND_OBJECT }
+pub fn is::bytes: (h :i64) :bool { return kind(h) == KIND_BYTES }
+pub fn is::error: (h :i64) :bool { return kind(h) == KIND_ERROR }
 
-pub fn type_name: (h :i64) :str {
+pub fn type::name: (h :i64) :str {
     set k = kind(h)
     if k == KIND_NULL { return "null" }
     if k == KIND_BOOL { return "bool" }
@@ -445,14 +445,14 @@ pub fn type_name: (h :i64) :str {
 }
 
 // ── Array operations ────────────────────────────────────────────
-pub fn array_len: (h :i64) :i64 {
+pub fn array::len: (h :i64) :i64 {
     set base = h :ptr
     set arr_buf = read_u64_off(base, OFF_ARRAY) :ptr
     if arr_buf == 0 { return 0 }
     return array_buf_length(arr_buf :ptr)
 }
 
-pub fn array_get: (h :i64, index :i64) :i64 {
+pub fn array::get: (h :i64, index :i64) :i64 {
     if kind(h) != KIND_ARRAY { return null() }
     set base = h :ptr
     set arr_buf = read_u64_off(base, OFF_ARRAY) :ptr
@@ -463,7 +463,7 @@ pub fn array_get: (h :i64, index :i64) :i64 {
     return array_buf_get(arr_buf :ptr, index)
 }
 
-pub fn array_push: (h :i64, item :i64) :i64 {
+pub fn array::push: (h :i64, item :i64) :i64 {
     set base = h :ptr
     set k = read_u64_off(base, OFF_KIND)
     if k != KIND_ARRAY { return h }
@@ -484,14 +484,14 @@ pub fn array_push: (h :i64, item :i64) :i64 {
 }
 
 // ── Object operations ──────────────────────────────────────────
-pub fn object_len: (h :i64) :i64 {
+pub fn object::len: (h :i64) :i64 {
     set base = h :ptr
     set obj_buf = read_u64_off(base, OFF_KEYS) :ptr
     if obj_buf == 0 { return 0 }
     return object_buf_length(obj_buf :ptr)
 }
 
-pub fn object_has: (h :i64, key :&str) :bool {
+pub fn object::has: (h :i64, key :&str) :bool {
     if kind(h) != KIND_OBJECT { return false }
     set base = h :ptr
     set obj_buf = read_u64_off(base, OFF_KEYS) :ptr
@@ -499,7 +499,7 @@ pub fn object_has: (h :i64, key :&str) :bool {
     return object_buf_find(obj_buf :ptr, key) >= 0
 }
 
-pub fn object_get: (h :i64, key :&str) :i64 {
+pub fn object::get: (h :i64, key :&str) :i64 {
     if kind(h) != KIND_OBJECT { return null() }
     set base = h :ptr
     set obj_buf = read_u64_off(base, OFF_KEYS) :ptr
@@ -509,7 +509,7 @@ pub fn object_get: (h :i64, key :&str) :i64 {
     return object_buf_get_val(obj_buf :ptr, idx)
 }
 
-pub fn object_key_at: (h :i64, index :i64) :str {
+pub fn object::key::at: (h :i64, index :i64) :str {
     if kind(h) != KIND_OBJECT { return "" }
     set base = h :ptr
     set obj_buf = read_u64_off(base, OFF_KEYS) :ptr
@@ -521,7 +521,7 @@ pub fn object_key_at: (h :i64, index :i64) :str {
     return key_as_str(kptr)
 }
 
-pub fn object_value_at: (h :i64, index :i64) :i64 {
+pub fn object::value::at: (h :i64, index :i64) :i64 {
     if kind(h) != KIND_OBJECT { return null() }
     set base = h :ptr
     set obj_buf = read_u64_off(base, OFF_KEYS) :ptr
@@ -532,7 +532,7 @@ pub fn object_value_at: (h :i64, index :i64) :i64 {
     return object_buf_get_val(obj_buf :ptr, index)
 }
 
-pub fn object_remove: (h :i64, key :&str) :i64 {
+pub fn object::remove: (h :i64, key :&str) :i64 {
     if kind(h) != KIND_OBJECT { return h }
     set base = h :ptr
     set obj_buf = read_u64_off(base, OFF_KEYS) :ptr
@@ -553,7 +553,7 @@ pub fn object_remove: (h :i64, key :&str) :i64 {
     return h
 }
 
-pub fn object_set: (h :i64, key :str, item :i64) :i64 {
+pub fn object::set: (h :i64, key :str, item :i64) :i64 {
     set base = h :ptr
     set k = read_u64_off(base, OFF_KIND)
     if k != KIND_OBJECT { return h }
@@ -588,47 +588,47 @@ pub fn equals: (a :i64, b :i64) :bool {
     set kb = kind(b)
     if ka != kb { return false }
     if ka == KIND_NULL { return true }
-    if ka == KIND_BOOL { return as_bool(a) == as_bool(b) }
-    if ka == KIND_INT { return as_int(a) == as_int(b) }
-    if ka == KIND_FLOAT { return as_float(a) == as_float(b) }
-    if ka == KIND_STRING || ka == KIND_ERROR { return as_string(a) == as_string(b) }
+    if ka == KIND_BOOL { return as::bool(a) == as::bool(b) }
+    if ka == KIND_INT { return as::int(a) == as::int(b) }
+    if ka == KIND_FLOAT { return as::float(a) == as::float(b) }
+    if ka == KIND_STRING || ka == KIND_ERROR { return as::string(a) == as::string(b) }
     if ka == KIND_ARRAY {
-        set la = array_len(a)
-        set lb = array_len(b)
+        set la = array::len(a)
+        set lb = array::len(b)
         if la != lb { return false }
         set i = 0 :i64 mut
         while i < la {
-            set va = array_get(a, i)
-            set vb = array_get(b, i)
+            set va = array::get(a, i)
+            set vb = array::get(b, i)
             if !equals(va, vb) { return false }
             set i = i + 1
         }
         return true
     }
     if ka == KIND_OBJECT {
-        set la = object_len(a)
-        set lb = object_len(b)
+        set la = object::len(a)
+        set lb = object::len(b)
         if la != lb { return false }
         set i = 0 :i64 mut
         while i < la {
-            set key = object_key_at(a, i)
-            if !object_has(b, &key) { return false }
-            set va = object_value_at(a, i)
-            set vb = object_get(b, &key)
+            set key = object::key::at(a, i)
+            if !object::has(b, &key) { return false }
+            set va = object::value::at(a, i)
+            set vb = object::get(b, &key)
             if !equals(va, vb) { return false }
             set i = i + 1
         }
         return true
     }
     if ka == KIND_BYTES {
-        set la = as_bytes_len(a)
-        set lb = as_bytes_len(b)
+        set la = as::bytes::len(a)
+        set lb = as::bytes::len(b)
         if la != lb { return false }
-        set pa = as_bytes_ptr(a)
-        set pb = as_bytes_ptr(b)
+        set pa = as::bytes::ptr(a)
+        set pb = as::bytes::ptr(b)
         set i = 0 :i64 mut
         while i < la {
-            if bytes::get_u8(pa, i) != bytes::get_u8(pb, i) { return false }
+            if bytes::get::u8(pa, i) != bytes::get::u8(pb, i) { return false }
             set i = i + 1
         }
         return true
@@ -643,11 +643,11 @@ pub fn clone: (h :i64) :i64 {
 fn clone_impl: (h :i64) :i64 {
     set k = kind(h)
     if k == KIND_NULL { return null() }
-    if k == KIND_BOOL { return bool(as_bool(h)) }
-    if k == KIND_INT { return int(as_int(h)) }
-    if k == KIND_FLOAT { return float(as_float(h)) }
-    if k == KIND_STRING { return string(as_string(h)) }
-    if k == KIND_ERROR { return error(as_string(h)) }
+    if k == KIND_BOOL { return bool(as::bool(h)) }
+    if k == KIND_INT { return int(as::int(h)) }
+    if k == KIND_FLOAT { return float(as::float(h)) }
+    if k == KIND_STRING { return string(as::string(h)) }
+    if k == KIND_ERROR { return error(as::string(h)) }
     if k == KIND_ARRAY {
         set base = h :ptr
         set arr_buf = read_u64_off(base, OFF_ARRAY) :ptr
@@ -674,75 +674,75 @@ fn clone_impl: (h :i64) :i64 {
         return new_h
     }
     if k == KIND_BYTES {
-        set length = as_bytes_len(h)
-        set source = as_bytes_ptr(h)
+        set length = as::bytes::len(h)
+        set source = as::bytes::ptr(h)
         return blob(source, length)
     }
     return null()
 }
 
 // ── Accessors ───────────────────────────────────────────────────
-pub fn as_bool: (h :i64) :bool {
+pub fn as::bool: (h :i64) :bool {
     if kind(h) != KIND_BOOL { return false }
     set base = h :ptr
     return read_u64_off(base, OFF_INT) != 0
 }
 
-pub fn as_int: (h :i64) :i64 {
+pub fn as::int: (h :i64) :i64 {
     if kind(h) != KIND_INT { return 0 }
     set base = h :ptr
     return read_u64_off(base, OFF_INT)
 }
 
-pub fn as_float: (h :i64) :f64 {
+pub fn as::float: (h :i64) :f64 {
     if kind(h) != KIND_FLOAT { return 0.0 }
     set base = h :ptr
     set bits = read_u64_off(base, OFF_FLOAT)
     return bits::f64(bits)
 }
 
-pub fn as_string: (h :i64) :str {
+pub fn as::string: (h :i64) :str {
     set k = kind(h)
     if k != KIND_STRING && k != KIND_ERROR { return "" }
     set base = h :ptr
     set raw = read_u64_off(base, OFF_STRING)
     set length = read_u64_off(base, OFF_LEN)
     set sp = raw :ptr
-    return bytes::to_str(sp, length)
+    return bytes::to::str(sp, length)
 }
 
-pub fn as_bytes_ptr: (h :i64) :ptr {
+pub fn as::bytes::ptr: (h :i64) :ptr {
     if kind(h) != KIND_BYTES { return 0 :ptr }
     set base = h :ptr
     set raw = read_u64_off(base, OFF_STRING)
     return raw :ptr
 }
 
-pub fn as_bytes_len: (h :i64) :i64 {
+pub fn as::bytes::len: (h :i64) :i64 {
     if kind(h) != KIND_BYTES { return 0 }
     set base = h :ptr
     return read_u64_off(base, OFF_LEN)
 }
 
 // ── Debug representation ────────────────────────────────────────
-pub fn to_string: (h :i64) :str {
+pub fn to::string: (h :i64) :str {
     set k = kind(h)
     if k == KIND_NULL { return "null" }
     if k == KIND_BOOL {
-        if as_bool(h) { return "true" }
+        if as::bool(h) { return "true" }
         return "false"
     }
-    if k == KIND_INT { return rt_i64_to_string(as_int(h)) }
-    if k == KIND_FLOAT { return rt_f64_to_string(as_float(h)) }
-    if k == KIND_STRING || k == KIND_ERROR { return as_string(h) }
+    if k == KIND_INT { return rt_i64_to_string(as::int(h)) }
+    if k == KIND_FLOAT { return rt_f64_to_string(as::float(h)) }
+    if k == KIND_STRING || k == KIND_ERROR { return as::string(h) }
     if k == KIND_ARRAY {
         set out = "[" :str mut
         set i = 0 :i64 mut
-        set n = array_len(h)
+        set n = array::len(h)
         while i < n {
             if i > 0 { set out = out + ", " }
-            set child = array_get(h, i)
-            set out = out + to_string(child)
+            set child = array::get(h, i)
+            set out = out + to::string(child)
             set i = i + 1
         }
         return out + "]"
@@ -750,20 +750,20 @@ pub fn to_string: (h :i64) :str {
     if k == KIND_OBJECT {
         set out = "{" :str mut
         set i = 0 :i64 mut
-        set n = object_len(h)
+        set n = object::len(h)
         set first = true :bool mut
         while i < n {
             if !first { set out = out + ", " }
             set first = false
-            set key = object_key_at(h, i)
-            set child = object_value_at(h, i)
-            set out = out + key + ": " + to_string(child)
+            set key = object::key::at(h, i)
+            set child = object::value::at(h, i)
+            set out = out + key + ": " + to::string(child)
             set i = i + 1
         }
         return out + "}"
     }
     if k == KIND_BYTES {
-        return "<" + rt_i64_to_string(as_bytes_len(h)) + " bytes>"
+        return "<" + rt_i64_to_string(as::bytes::len(h)) + " bytes>"
     }
     return "<unknown>"
 }

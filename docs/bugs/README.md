@@ -13,14 +13,14 @@ open sockets. Transport belongs to `kioto::net`; a program composes a request
 with `web`, sends it with `kioto`, and builds a response type from the result.
 
 This is why there are no `client_request`, `client_get` or `client_post`
-functions. `client_new`, `client_base_url`, `client_timeout`,
-`client_set_timeout` and `client_set_default_header` only carry configuration.
+functions. `client::new`, `client::base::url`, `client::timeout`,
+`client::set::timeout` and `client::set::default::header` only carry configuration.
 
 ## TOML documents are tables
 
-`toml_encode` on an object writes a TOML document. On any other value it writes
+`toml::encode` on an object writes a TOML document. On any other value it writes
 an inline TOML fragment (`42`, `[1, 2]`, `"text"`) followed by a newline, which
-is not a valid TOML document and `toml_decode` rejects. Wrap a scalar or an
+is not a valid TOML document and `toml::decode` rejects. Wrap a scalar or an
 array in an object before encoding it if the result must round-trip.
 
 Dotted keys, tables, arrays of tables, `[[...]]`, basic and literal strings
@@ -39,12 +39,12 @@ a stub. Validate application-specific rules by walking the value with
 
 Every `Value` is an owned record. `clone` deep-copies arrays and objects, so
 cloning a large structure costs time proportional to its size. There is no
-reference counting and no copy-on-write; `array_push` and `object_set` return a
+reference counting and no copy-on-write; `array::push` and `object::set` return a
 new handle and may reallocate the underlying buffer.
 
 ## String decoding returns a handle
 
-`base64_decode`, `base64_url_decode` and `hex_decode` return an `i64` handle to
+`base64::decode`, `base64::url::decode` and `hex::decode` return an `i64` handle to
 a byte value, not a `str`. Use the `_to_ptr` forms when the caller wants the
 raw bytes and length, or read the handle through the byte accessors.
 

@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The public names are hierarchical.** Every public function and struct of
+  the package is now spelled with `::` between the parts of its name, and no
+  public name carries an underscore: `format::toml::decode` was
+  `toml_decode`, `base::is::error` was `is_error`, and the web entry points
+  say which part of the request they answer. The rule is mechanical — each `_`
+  of a name became `::` — so a name says which namespace it belongs to and a
+  reader can find the rest of the family by the prefix. The declarations keep
+  the `::`; the compiler normalizes a call to the dotted form it emits.
 - **The status report is the version and the entry points.**
   `ilogical::status()` answers with the version and one entry point per
   namespace, with a one-line help for each.

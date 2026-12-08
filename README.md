@@ -15,7 +15,7 @@ Version **0.1.1** — [CHANGELOG](CHANGELOG.md) ·
 
 | Module | Contents |
 |--------|----------|
-| `ilogical::base` | `Value` constructors, inspection, accessors, arrays, objects, `clone`, `equals`, `to_string` |
+| `ilogical::base` | `Value` constructors, inspection, accessors, arrays, objects, `clone`, `equals`, `to::string` |
 | `ilogical::buffer` | Growable byte buffer used by the encoders |
 | `ilogical::format` | JSON, TOML and a MessagePack-inspired binary format, all pure Mire |
 | `ilogical::schema` | Structural schemas: `any`, `type`, `object`, `array`, `union` |
@@ -34,14 +34,14 @@ load ilogical::format
 
 pub fn main: () {
     set doc = base::object() :i64 mut
-    set doc = base::object_set(doc, "name", base::string("ilogical"))
-    set doc = base::object_set(doc, "stable", base::bool(false))
+    set doc = base::object::set(doc, "name", base::string("ilogical"))
+    set doc = base::object::set(doc, "stable", base::bool(false))
 
-    set text = format::json_encode(doc)
+    set text = format::json::encode(doc)
     use dasu(text)                      // {"name":"ilogical","stable":false}
 
-    set back = format::json_decode(text)
-    use dasu(base::as_string(base::object_get(back, "name")))
+    set back = format::json::decode(text)
+    use dasu(base::as::string(base::object::get(back, "name")))
 }
 ```
 
@@ -59,7 +59,7 @@ Library: ilogical
 Version: 0.1.1
 Entry points:
   ilogical::base::string          a string value
-  ilogical::format::json_decode   decode a JSON document
+  ilogical::format::json::decode   decode a JSON document
   ...
 ```
 
@@ -87,8 +87,8 @@ limit or an anomaly.
 
 - `ilogical::web` defines message types and client configuration only; there is
   no transport. Use `kioto::net` for sockets.
-- TOML documents are tables. `toml_encode` on a scalar or an array writes an
-  inline fragment that `toml_decode` rejects; wrap it in an object to
+- TOML documents are tables. `toml::encode` on a scalar or an array writes an
+  inline fragment that `toml::decode` rejects; wrap it in an object to
   round-trip.
 - Schemas are structural. There is no custom validator callback.
 - The codecs are not streaming: input must be a complete string or buffer.
