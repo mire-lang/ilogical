@@ -8,7 +8,7 @@ The foundation of ilogical: a single dynamic `Value` type that represents all JS
 
 | Offset | Field | Description |
 |--------|-------|-------------|
-| 0 | kind | Type tag (K_NULL=0, K_BOOL=1, K_INT=2, K_FLOAT=3, K_STRING=4, K_ARRAY=5, K_OBJECT=6, K_BYTES=7, K_ERROR=8) |
+| 0 | kind | Type tag (K::NULL=0, K::BOOL=1, K::INT=2, K::FLOAT=3, K::STRING=4, K::ARRAY=5, K::OBJECT=6, K::BYTES=7, K::ERROR=8) |
 | 8 | integer | Boolean (0/1) or i64 value |
 | 16 | float | f64 bit pattern |
 | 24 | string | Pointer to managed string |
@@ -35,27 +35,27 @@ The foundation of ilogical: a single dynamic `Value` type that represents all JS
 
 ```mire
 pub fn kind: (h :i64) :i64
-pub fn is_null: (h :i64) :bool
-pub fn is_bool: (h :i64) :bool
-pub fn is_int: (h :i64) :bool
-pub fn is_float: (h :i64) :bool
-pub fn is_string: (h :i64) :bool
-pub fn is_array: (h :i64) :bool
-pub fn is_object: (h :i64) :bool
-pub fn is_bytes: (h :i64) :bool
-pub fn is_error: (h :i64) :bool
-pub fn type_name: (h :i64) :str
+pub fn is::null: (h :i64) :bool
+pub fn is::bool: (h :i64) :bool
+pub fn is::int: (h :i64) :bool
+pub fn is::float: (h :i64) :bool
+pub fn is::string: (h :i64) :bool
+pub fn is::array: (h :i64) :bool
+pub fn is::object: (h :i64) :bool
+pub fn is::bytes: (h :i64) :bool
+pub fn is::error: (h :i64) :bool
+pub fn type::name: (h :i64) :str
 ```
 
 ## Accessors
 
 ```mire
-pub fn as_bool: (h :i64) :bool
-pub fn as_int: (h :i64) :i64
-pub fn as_float: (h :i64) :f64
-pub fn as_string: (h :i64) :str
-pub fn as_bytes_ptr: (h :i64) :ptr
-pub fn as_bytes_len: (h :i64) :i64
+pub fn as::bool: (h :i64) :bool
+pub fn as::int: (h :i64) :i64
+pub fn as::float: (h :i64) :f64
+pub fn as::string: (h :i64) :str
+pub fn as::bytes::ptr: (h :i64) :ptr
+pub fn as::bytes::len: (h :i64) :i64
 ```
 
 ## Array Operations
@@ -63,9 +63,9 @@ pub fn as_bytes_len: (h :i64) :i64
 Arrays use custom dynamic buffers (not `mire::vec`) to avoid Mire's `bytes::write_u64` bug at offsets 8, 24, 40, 56.
 
 ```mire
-pub fn array_len: (h :i64) :i64
-pub fn array_get: (h :i64, index :i64) :i64
-pub fn array_push: (h :i64, item :i64) :i64
+pub fn array::len: (h :i64) :i64
+pub fn array::get: (h :i64, index :i64) :i64
+pub fn array::push: (h :i64, item :i64) :i64
 ```
 
 Array buffer layout: `[capacity: i64][length: i64][data: i64 * capacity]`
@@ -77,12 +77,12 @@ Growth strategy: 2x capacity when full (minimum 4).
 Objects use custom dynamic buffers with separate keys/values arrays.
 
 ```mire
-pub fn object_len: (h :i64) :i64
-pub fn object_has: (h :i64, key :&str) :bool
-pub fn object_get: (h :i64, key :&str) :i64
-pub fn object_key_at: (h :i64, index :i64) :str
-pub fn object_value_at: (h :i64, index :i64) :i64
-pub fn object_set: (h :i64, key :str, item :i64) :i64
+pub fn object::len: (h :i64) :i64
+pub fn object::has: (h :i64, key :&str) :bool
+pub fn object::get: (h :i64, key :&str) :i64
+pub fn object::key::at: (h :i64, index :i64) :str
+pub fn object::value::at: (h :i64, index :i64) :i64
+pub fn object::set: (h :i64, key :str, item :i64) :i64
 ```
 
 Object buffer layout: `[capacity][length][keys: ptr * cap][values: i64 * cap]`
@@ -99,17 +99,17 @@ Deep structural equality with type coercion for int/float.
 ## Debug Representation
 
 ```mire
-pub fn to_string: (h :i64) :str
+pub fn to::string: (h :i64) :str
 ```
 
 Outputs JSON-like format: `null`, `true`/`false`, numbers, strings, `[...]`, `{...}`, `<N bytes>`.
 
 ## Growth
 
-`object_set` returns the same handle. When the buffer is full it allocates a
+`object::set` returns the same handle. When the buffer is full it allocates a
 larger one, copies the keys and values, and writes the new pointer back into the
 record, so the handle stays valid and the previous buffer is no longer
-referenced. Arrays behave the same way through `array_push`.
+referenced. Arrays behave the same way through `array::push`.
 
 Both grow by doubling, from an initial capacity of 4. Objects store keys and
 values in one allocation: `[capacity][length][keys: ptr * cap][values: i64 * cap]`.

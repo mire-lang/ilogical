@@ -22,9 +22,9 @@ load ilogical::base
 
 pub fn main: () {
     set arr = base::array() :i64 mut
-    set arr = base::array_push(arr, base::int(1))
-    set arr = base::array_push(arr, base::int(2))
-    use dasu(base::to_string(arr))  // "[1, 2]"
+    set arr = base::array::push(arr, base::int(1))
+    set arr = base::array::push(arr, base::int(2))
+    use dasu(base::to::string(arr))  // "[1, 2]"
 }
 ```
 

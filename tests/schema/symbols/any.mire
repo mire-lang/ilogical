@@ -27,9 +27,9 @@ pub fn schema_any_success_accepts_every_kind: () :bool {
 pub fn schema_any_success_introspection: () :bool {
     set s = schema::any()
     set ok = true :bool mut
-    if !use! harness::check_str("schema/any/schema_type_name", schema::schema_type_name(s), "any") { set ok = false }
-    if !use! harness::check_i64("schema/any/schema_kind", schema::schema_kind(s), 0) { set ok = false }
-    if !use! harness::check_str("schema/any/type_name_empty", schema::type_name(s), "") { set ok = false }
+    if !use! harness::check_str("schema/any/schema::type::name", schema::schema::type::name(s), "any") { set ok = false }
+    if !use! harness::check_i64("schema/any/schema::kind", schema::schema::kind(s), 0) { set ok = false }
+    if !use! harness::check_str("schema/any/type_name_empty", schema::type::name(s), "") { set ok = false }
     return ok
 }
 

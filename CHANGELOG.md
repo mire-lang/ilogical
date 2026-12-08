@@ -5,6 +5,35 @@ All notable changes to the ilogical library will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-04
+
+### Changed
+
+- **The public names are hierarchical.** Every public function and struct of
+  the package is now spelled with `::` between the parts of its name, and no
+  public name carries an underscore: `format::toml::decode` was
+  `toml_decode`, `base::is::error` was `is_error`, and the web entry points
+  say which part of the request they answer. The rule is mechanical — each `_`
+  of a name became `::` — so a name says which namespace it belongs to and a
+  reader can find the rest of the family by the prefix. The declarations keep
+  the `::`; the compiler normalizes a call to the dotted form it emits.
+- **The status report is the version and the entry points.**
+  `ilogical::status()` answers with the version and one entry point per
+  namespace, with a one-line help for each.
+- **The filesystem calls come from the platform layer.** The base module and
+  the test harness reach `mire::pal` instead of the runtime's `pal_*` family,
+  and the manifest names the libc surface the platform layer makes.
+- **The runtime bindings are reached by their canonical path.** The base,
+  format and buffer modules reached them by their short name, and the short
+  name of a module follows the order the modules were loaded in. The platform
+  layer has an umbrella module that asks for the same name, so a program that
+  loaded `mire::pal` took the name first and the calls failed. The canonical
+  path always names the module it spells, so that is what the package uses
+  now.
+- **The manifest names the version it builds against.** The dependency carries
+  `mire@2.1.5-beta`, and the lockfile says which version of the standard
+  library the package was resolved against.
+
 ## [0.1.0] - 2026-11-06
 
 ### Added

@@ -12,13 +12,13 @@ load! /tests/_support/harness
 pub fn url_parse_success_absolute: () :bool {
     set u = url::parse("https://example.com:8080/path?a=1&b=hello%20world#sec")
     set ok = true :bool mut
-    if !use! harness::check("url/parse/is_object", base::is_object(u)) { set ok = false }
+    if !use! harness::check("url/parse/is::object", base::is::object(u)) { set ok = false }
     if !use! harness::check_str("url/parse/scheme", url::scheme(u), "https") { set ok = false }
     if !use! harness::check_str("url/parse/host", url::host(u), "example.com") { set ok = false }
     if !use! harness::check_i64("url/parse/port", url::port(u), 8080) { set ok = false }
     if !use! harness::check_str("url/parse/path", url::path(u), "/path") { set ok = false }
-    if !use! harness::check_str("url/parse/query_a", url::query_get(url::query(u), "a"), "1") { set ok = false }
-    if !use! harness::check_str("url/parse/query_b", url::query_get(url::query(u), "b"), "hello world") { set ok = false }
+    if !use! harness::check_str("url/parse/query_a", url::query::get(url::query(u), "a"), "1") { set ok = false }
+    if !use! harness::check_str("url/parse/query_b", url::query::get(url::query(u), "b"), "hello world") { set ok = false }
     if !use! harness::check_str("url/parse/fragment", url::fragment(u), "sec") { set ok = false }
     return ok
 }
@@ -31,7 +31,7 @@ pub fn url_parse_success_userinfo_and_ipv6: () :bool {
     if !use! harness::check_str("url/parse/userinfo_host", url::host(user), "example.com") { set ok = false }
     if !use! harness::check_str("url/parse/ipv6_host", url::host(ipv6), "::1") { set ok = false }
     if !use! harness::check_i64("url/parse/ipv6_port", url::port(ipv6), 8080) { set ok = false }
-    if !use! harness::check_str("url/parse/ipv6_roundtrip", url::to_string(ipv6), "http://[::1]:8080/x") { set ok = false }
+    if !use! harness::check_str("url/parse/ipv6_roundtrip", url::to::string(ipv6), "http://[::1]:8080/x") { set ok = false }
     return ok
 }
 
@@ -43,7 +43,7 @@ pub fn url_parse_success_opaque_and_relative: () :bool {
     if !use! harness::check_str("url/parse/mailto_scheme", url::scheme(mail), "mailto") { set ok = false }
     if !use! harness::check_str("url/parse/mailto_path", url::path(mail), "user@example.com") { set ok = false }
     if !use! harness::check_str("url/parse/relative_path", url::path(rel), "path/to/file") { set ok = false }
-    if !use! harness::check_str("url/parse/relative_query", url::query_get(url::query(rel), "x"), "1") { set ok = false }
+    if !use! harness::check_str("url/parse/relative_query", url::query::get(url::query(rel), "x"), "1") { set ok = false }
     return ok
 }
 

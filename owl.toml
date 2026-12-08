@@ -1,6 +1,6 @@
 [project]
 name = "ilogical"
-version = "0.1.0"
+version = "0.1.1"
 description = "Logical data processing for Mire: values, JSON, TOML, binary, schemas, encoding, URLs and web message types"
 entry = "src/lib.mire"
 
@@ -23,11 +23,26 @@ cache = "bin/.cache"
 
 [security]
 mode = "strict"
-externs = ["rt_*", "pal_*"]
+# The runtime symbols this package declares and the ones the standard library
+# reaches, plus the libc calls the platform layer of the standard library
+# makes. The allowlist is checked for the loaded modules too, so the names the
+# `mire::pal` categories reach have to be here.
+externs = [
+  "rt_*",
+  "__errno_location", "_exit", "accept", "accept4", "access", "bind", "chdir",
+  "chmod", "clock_gettime", "close", "closedir", "connect", "dup", "dup2",
+  "execvp", "exit", "fdopendir", "fork", "free", "freeaddrinfo", "getaddrinfo",
+  "getcwd", "getenv", "geteuid", "getpid", "getrandom", "isatty", "kill",
+  "listen", "lseek", "malloc", "memcpy", "memset", "mkdir", "mmap", "munmap",
+  "nanosleep", "open", "openat", "opendir", "pipe", "poll", "pthread_join",
+  "read", "readdir", "realloc", "realpath", "recv", "recvfrom", "rename",
+  "rmdir", "send", "sendto", "setsockopt", "socket", "unlink", "unlinkat",
+  "waitpid", "write",
+]
 extern_libs = ["c"]
 
 [dependencies]
-mire = { path = "~/.owl/libs/mire" }
+mire = { path = "~/.owl/libs/mire", version = "2.1.5-beta" }
 
 [exports]
 base = "src/base"
