@@ -11,19 +11,19 @@ between releases.
 - Compiler: Avenys v4.4.44, `--release` profile
 - Runtime: Mire minimal tier
 - Package: ilogical 0.1.0
-- Each case times a loop with `pal::time_monotonic_ns()` around it; the
-  per-operation column divides the loop time by the operation count.
+- Each case times a loop with `mire::pal::time::monotonic::ns()` around it;
+  the per-operation column divides the loop time by the operation count.
 
 The probe lives outside the repository so it can be re-run without adding a
 build target. The shape is:
 
 ```mire
 load ilogical::base
-load mire::aux::pal
+load mire::pal::time
 
-set t0 = pal::time_monotonic_ns()
+set t0 = mire::pal::time::monotonic::ns()
 // ... loop ...
-set t1 = pal::time_monotonic_ns()
+set t1 = mire::pal::time::monotonic::ns()
 ```
 
 ## Results

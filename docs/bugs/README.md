@@ -12,7 +12,7 @@ response, client options and cookies — as `base::Value` structures. It does no
 open sockets. Transport belongs to `kioto::net`; a program composes a request
 with `web`, sends it with `kioto`, and builds a response type from the result.
 
-This is why there are no `client_request`, `client_get` or `client_post`
+This is why there are no `client::request`, `client::get` or `client::post`
 functions. `client::new`, `client::base::url`, `client::timeout`,
 `client::set::timeout` and `client::set::default::header` only carry configuration.
 
@@ -30,7 +30,7 @@ floats, booleans, dates and times are accepted on decode.
 ## No custom schema validator
 
 `ilogical::schema` validates `any`, `type`, `object`, `array` and `union`
-schemas. There is no `custom_schema` function: a validator callback was never
+schemas. There is no `custom::schema` function: a validator callback was never
 implemented in the pure-Mire surface, so it was removed rather than exposed as
 a stub. Validate application-specific rules by walking the value with
 `base::*` after the structural check.
