@@ -1,0 +1,44 @@
+// Per-symbol suite: ilogical::schema::float::range.
+//
+// Cases: success (value within range passes), limit (boundary values),
+// anomaly (out of range, wrong type).
+
+load ilogical
+load! /tests/_support/harness
+
+@[test]
+pub fn float::range_success_within: () :bool {
+    set schema = schema::float::range(0.0 :f64, 1.0 :f64)
+    set ok = true :bool mut
+    if !use! harness::check_i64("schema/float::range/within/0", schema::validate(schema, base::float(0.0 :f64)), 0) { set ok = false }
+    if !use! harness::check_i64("schema/float::range/within/0.5", schema::validate(schema, base::float(0.5 :f64)), 0) { set ok = false }
+    if !use! harness::check_i64("schema/float::range/within/1", schema::validate(schema, base::float(1.0 :f64)), 0) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn float::range_limit_boundary: () :bool {
+    set schema = schema::float::range(-1.0 :f64, 1.0 :f64)
+    set ok = true :bool mut
+    if !use! harness::check_i64("schema/float::range/boundary/min", schema::validate(schema, base::float(-1.0 :f64)), 0) { set ok = false }
+    if !use! harness::check_i64("schema/float::range/boundary/max", schema::validate(schema, base::float(1.0 :f64)), 0) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn float::range_anomaly_out_of_range: () :bool {
+    set schema = schema::float::range(0.0 :f64, 100.0 :f64)
+    set ok = true :bool mut
+    if !use! harness::check("schema/float::range/out_of_range/low", base::is::error(schema::validate(schema, base::float(-1.0 :f64)))) { set ok = false }
+    if !use! harness::check("schema/float::range/out_of_range/high", base::is::error(schema::validate(schema, base::float(101.0 :f64)))) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn float::range_anomaly_wrong_type: () :bool {
+    set schema = schema::float::range(0.0 :f64, 100.0 :f64)
+    set ok = true :bool mut
+    if !use! harness::check("schema/float::range/wrong_type/int", base::is::error(schema::validate(schema, base::int(42)))) { set ok = false }
+    if !use! harness::check("schema/float::range/wrong_type/string", base::is::error(schema::validate(schema, base::string("x")))) { set ok = false }
+    return ok
+}

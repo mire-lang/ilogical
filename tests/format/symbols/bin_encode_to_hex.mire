@@ -1,0 +1,24 @@
+// Per-symbol suite: ilogical::format::bin::encode::to::hex.
+//
+// Cases: success (hex dump of every kind), limit (empty object).
+
+load ilogical
+load! /tests/_support/harness
+
+@[test]
+pub fn bin::encode::to::hex_success: () :bool {
+    set ok = true :bool mut
+    set hex = format::bin::encode::to::hex(base::int(42))
+    if !use! harness::check("base/bin::encode::to::hex/non_empty", bytes::str::len(hex) > 0) { set ok = false }
+    set hex2 = format::bin::encode::to::hex(base::int(42))
+    if !use! harness::check_str("base/bin::encode::to::hex/deterministic", hex, hex2) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn bin::encode::to::hex_limit_empty: () :bool {
+    set hex = format::bin::encode::to::hex(base::object())
+    set ok = true :bool mut
+    if !use! harness::check("base/bin::encode::to::hex/empty_object_non_empty", bytes::str::len(hex) > 0) { set ok = false }
+    return ok
+}

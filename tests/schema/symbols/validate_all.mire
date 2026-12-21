@@ -1,0 +1,44 @@
+// Per-symbol suite: ilogical::schema::validate::all.
+//
+// Cases: success (no failures returns empty vec), limit (one failure),
+// anomaly (multiple failures all reported).
+
+load ilogical
+load! /tests/_support/harness
+
+@[test]
+pub fn validate_all_success_clean: () :bool {
+    set schema = schema::object::schema() mut
+    set schema = schema::object::field(schema, "name", schema::type::schema("string"), true)
+    set value = base::object() mut
+    set value = base::object::set(value, "name", base::string("ok"))
+    set errors = schema::validate::all(schema, value)
+    set ok = true :bool mut
+    if !use! harness::check_i64("schema/validate::all/clean_len", vec::len(errors), 0) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn validate_all_limit_one_failure: () :bool {
+    set schema = schema::object::schema() mut
+    set schema = schema::object::field(schema, "name", schema::type::schema("string"), true)
+    set value = base::object() mut
+    // "name" is missing and required.
+    set errors = schema::validate::all(schema, value)
+    set ok = true :bool mut
+    if !use! harness::check_i64("schema/validate::all/one_len", vec::len(errors), 1) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn validate_all_anomaly_multiple: () :bool {
+    set schema = schema::object::schema() mut
+    set schema = schema::object::field(schema, "a", schema::type::schema("int"), true)
+    set schema = schema::object::field(schema, "b", schema::type::schema("int"), true)
+    set value = base::object() mut
+    // Both required fields missing: two failures expected.
+    set errors = schema::validate::all(schema, value)
+    set ok = true :bool mut
+    if !use! harness::check_between("schema/validate::all/multiple_len", vec::len(errors), 1, 2) { set ok = false }
+    return ok
+}

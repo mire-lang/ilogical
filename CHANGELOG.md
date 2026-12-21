@@ -5,6 +5,55 @@ All notable changes to the ilogical library will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-21
+
+### Added
+- **`base::KIND_DATETIME` / `base::datetime` / `base::is::datetime` / `base::as::datetime`.** A TOML date/time value carried as its source string under a new kind tag, so callers that parse TOML can distinguish a date from a plain string.
+- **`base::kind::name`.** Reports the name of a value kind (`null`, `bool`, `int`, `float`, `string`, `array`, `object`, `bytes`, `error`, `datetime`); `type::name` now delegates to it.
+- **`base::array::concat`.** Concatenates two arrays into a new array without mutating the inputs.
+- **`base::object::get_default`.** Reads a field, returning `default` when the key is absent or the value is not an object.
+- **`base::object::merge`.** Merges `src` into `dst`, overwriting existing keys; a non-object `src` is ignored.
+- **`format::json::decode::from::bytes`.** Decodes a JSON document from raw bytes and a length.
+- **`format::bin::encode::to::hex`.** Hex dump of a binary value.
+- **`format::toml::get`, `format::toml::set`, `format::toml::path`.** Read and write typed TOML values at a dotted path, and build a path array from a dotted key string.
+- **`schema::int::range`, `schema::float::range`.** Integer and float range schemas.
+- **`schema::validate::all`.** Collects every validation failure as a vector of strings instead of the first one only.
+
+### Changed
+- **The public names are hierarchical.** Every public function and struct of the package is spelled with `::` between the parts of its name, and no public name carries an underscore: `format::toml::decode` was `toml_decode`, `base::is::error` was `is_error`.
+- **The manifest names the version it builds against.** The dependency carries `mire@2.1.5-beta`.
+- **The status report is the version and the entry points.** `ilogical::status()` answers with the version and one entry point per namespace, with a one-line help for each.
+- **The filesystem calls come from the platform layer.** The base module and the test harness reach `mire::pal` instead of the runtime's `pal_*` family.
+
+## [0.1.1] - 2026-12-04
+
+### Changed
+
+- **The public names are hierarchical.** Every public function and struct of
+  the package is now spelled with `::` between the parts of its name, and no
+  public name carries an underscore: `format::toml::decode` was
+  `toml_decode`, `base::is::error` was `is_error`, and the web entry points
+  say which part of the request they answer. The rule is mechanical — each `_`
+  of a name became `::` — so a name says which namespace it belongs to and a
+  reader can find the rest of the family by the prefix. The declarations keep
+  the `::`; the compiler normalizes a call to the dotted form it emits.
+- **The status report is the version and the entry points.**
+  `ilogical::status()` answers with the version and one entry point per
+  namespace, with a one-line help for each.
+- **The filesystem calls come from the platform layer.** The base module and
+  the test harness reach `mire::pal` instead of the runtime's `pal_*` family,
+  and the manifest names the libc surface the platform layer makes.
+- **The runtime bindings are reached by their canonical path.** The base,
+  format and buffer modules reached them by their short name, and the short
+  name of a module follows the order the modules were loaded in. The platform
+  layer has an umbrella module that asks for the same name, so a program that
+  loaded `mire::pal` took the name first and the calls failed. The canonical
+  path always names the module it spells, so that is what the package uses
+  now.
+- **The manifest names the version it builds against.** The dependency carries
+  `mire@2.1.5-beta`, and the lockfile says which version of the standard
+  library the package was resolved against.
+
 ## [0.1.0] - 2026-11-06
 
 ### Added

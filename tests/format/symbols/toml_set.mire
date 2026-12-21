@@ -1,0 +1,39 @@
+// Per-symbol suite: ilogical::format::toml::set.
+//
+// Cases: success (create intermediate tables, overwrite existing key), limit
+// (non-object doc is unchanged, empty path is unchanged).
+
+load ilogical
+load mire::str
+load! /tests/_support/harness
+
+@[test]
+pub fn toml_set_success_creates_intermediate: () :bool {
+    set doc = base::object() mut
+    set path = format::toml::path("server.tls.enabled")
+    set doc = format::toml::set(doc, path, base::bool(true))
+    set ok = true :bool mut
+    set enabled = format::toml::get(doc, format::toml::path("server.tls.enabled"))
+    if !use! harness::check("base/toml::set/created", base::as::bool(enabled)) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn toml_set_success_overwrites: () :bool {
+    set doc = format::toml::decode("port = 8080\n") mut
+    set path = format::toml::path("port")
+    set doc = format::toml::set(doc, path, base::int(9090))
+    set ok = true :bool mut
+    if !use! harness::check_i64("base/toml::set/overwritten", base::as::int(format::toml::get(doc, path)), 9090) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn toml_set_limit_non_object: () :bool {
+    set doc = base::int(42)
+    set path = format::toml::path("x")
+    set result = format::toml::set(doc, path, base::string("y"))
+    set ok = true :bool mut
+    if !use! harness::check("base/toml::set/non_object_unchanged", base::is::int(result)) { set ok = false }
+    return ok
+}

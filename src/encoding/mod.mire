@@ -52,17 +52,17 @@ fn encode_b64: (data :&ptr, len :i64, url_safe :bool) :str {
     if out == 0 { return "" }
     set i = 0 :i64 mut
     while i < len {
-        set b0 = bytes::get_u8(data, i)
+        set b0 = bytes::get::u8(data, i)
         set b1 = 0 :i64 mut
         set b2 = 0 :i64 mut
         set have1 = false :bool mut
         set have2 = false :bool mut
         if i + 1 < len {
-            set b1 = bytes::get_u8(data, i + 1)
+            set b1 = bytes::get::u8(data, i + 1)
             set have1 = true
         }
         if i + 2 < len {
-            set b2 = bytes::get_u8(data, i + 2)
+            set b2 = bytes::get::u8(data, i + 2)
             set have2 = true
         }
         set v = (b0 << 16) + (b1 << 8) + b2
@@ -71,35 +71,35 @@ fn encode_b64: (data :&ptr, len :i64, url_safe :bool) :str {
         set c2 = (v >> 6) & 63
         set c3 = v & 63
         if url_safe {
-            buffer::push_u8(out, b64_url(c0))
-            buffer::push_u8(out, b64_url(c1))
-            if have1 { buffer::push_u8(out, b64_url(c2)) } else { buffer::push_u8(out, 61) }
-            if have2 { buffer::push_u8(out, b64_url(c3)) } else { buffer::push_u8(out, 61) }
+            buffer::push::u8(out, b64_url(c0))
+            buffer::push::u8(out, b64_url(c1))
+            if have1 { buffer::push::u8(out, b64_url(c2)) } else { buffer::push::u8(out, 61) }
+            if have2 { buffer::push::u8(out, b64_url(c3)) } else { buffer::push::u8(out, 61) }
         } else {
-            buffer::push_u8(out, b64_std(c0))
-            buffer::push_u8(out, b64_std(c1))
-            if have1 { buffer::push_u8(out, b64_std(c2)) } else { buffer::push_u8(out, 61) }
-            if have2 { buffer::push_u8(out, b64_std(c3)) } else { buffer::push_u8(out, 61) }
+            buffer::push::u8(out, b64_std(c0))
+            buffer::push::u8(out, b64_std(c1))
+            if have1 { buffer::push::u8(out, b64_std(c2)) } else { buffer::push::u8(out, 61) }
+            if have2 { buffer::push::u8(out, b64_std(c3)) } else { buffer::push::u8(out, 61) }
         }
         set i = i + 3
     }
-    set text = buffer::to_str(out)
+    set text = buffer::to::str(out)
     buffer::free(out)
     return text
 }
 
-pub fn base64_encode: (data :&ptr, len :i64) :str {
+pub fn base64::encode: (data :&ptr, len :i64) :str {
     return encode_b64(data, len, false)
 }
 
-pub fn base64_url_encode: (data :&ptr, len :i64) :str {
+pub fn base64::url::encode: (data :&ptr, len :i64) :str {
     return encode_b64(data, len, true)
 }
 
 // Decode into freshly malloc'd bytes. Returns true and writes through the
 // out-parameters on success; on failure the pointer is null and the length 0.
 fn decode_b64_alloc: (s :str, url_safe :bool, out :&mut ptr, out_len :&mut i64) :bool {
-    set n = bytes::str_len(s)
+    set n = bytes::str::len(s)
     set capacity = (n / 4 + 1) * 3
     set data = bytes::alloc(capacity)
     if data == 0 && capacity > 0 {
@@ -113,7 +113,7 @@ fn decode_b64_alloc: (s :str, url_safe :bool, out :&mut ptr, out_len :&mut i64) 
     set i = 0 :i64 mut
     set stopped = false :bool mut
     while i < n {
-        set c = bytes::get_str_u8(s, i)
+        set c = bytes::get::str::u8(s, i)
         if c == 61 {
             set stopped = true
             set i = n
@@ -132,7 +132,7 @@ fn decode_b64_alloc: (s :str, url_safe :bool, out :&mut ptr, out_len :&mut i64) 
             if bits >= 8 {
                 set bits = bits - 8
                 set byte = (acc >> bits) & 255
-                bytes::set_u8(data, written, byte)
+                bytes::set::u8(data, written, byte)
                 set written = written + 1
             }
             set i = i + 1
@@ -146,17 +146,17 @@ fn decode_b64_alloc: (s :str, url_safe :bool, out :&mut ptr, out_len :&mut i64) 
     return true
 }
 
-pub fn base64_decode_to_ptr: (s :str, out :&mut ptr, out_len :&mut i64) {
+pub fn base64::decode::to::ptr: (s :str, out :&mut ptr, out_len :&mut i64) {
     set ok = decode_b64_alloc(s, false, out, out_len)
     if !ok { return }
 }
 
-pub fn base64_url_decode_to_ptr: (s :str, out :&mut ptr, out_len :&mut i64) {
+pub fn base64::url::decode::to::ptr: (s :str, out :&mut ptr, out_len :&mut i64) {
     set ok = decode_b64_alloc(s, true, out, out_len)
     if !ok { return }
 }
 
-pub fn base64_decode: (s :str) :i64 {
+pub fn base64::decode: (s :str) :i64 {
     set data = 0 :ptr mut
     set n = 0 :i64 mut
     set ok = decode_b64_alloc(s, false, &mut data, &mut n)
@@ -166,7 +166,7 @@ pub fn base64_decode: (s :str) :i64 {
     return out
 }
 
-pub fn base64_url_decode: (s :str) :i64 {
+pub fn base64::url::decode: (s :str) :i64 {
     set data = 0 :ptr mut
     set n = 0 :i64 mut
     set ok = decode_b64_alloc(s, true, &mut data, &mut n)
@@ -190,24 +190,24 @@ fn hex_char: (v :i64) :i64 {
     return 97 + v - 10
 }
 
-pub fn hex_encode: (data :&ptr, len :i64) :str {
+pub fn hex::encode: (data :&ptr, len :i64) :str {
     if len <= 0 { return "" }
     set out = buffer::new(len * 2)
     if out == 0 { return "" }
     set i = 0 :i64 mut
     while i < len {
-        set b = bytes::get_u8(data, i)
-        buffer::push_u8(out, hex_char((b >> 4) & 15))
-        buffer::push_u8(out, hex_char(b & 15))
+        set b = bytes::get::u8(data, i)
+        buffer::push::u8(out, hex_char((b >> 4) & 15))
+        buffer::push::u8(out, hex_char(b & 15))
         set i = i + 1
     }
-    set text = buffer::to_str(out)
+    set text = buffer::to::str(out)
     buffer::free(out)
     return text
 }
 
 fn decode_hex_alloc: (s :str, out :&mut ptr, out_len :&mut i64) :bool {
-    set n = bytes::str_len(s)
+    set n = bytes::str::len(s)
     if n % 2 != 0 {
         set *out = 0
         set *out_len = 0
@@ -222,15 +222,15 @@ fn decode_hex_alloc: (s :str, out :&mut ptr, out_len :&mut i64) :bool {
     }
     set i = 0 :i64 mut
     while i < count {
-        set hi = hex_digit(bytes::get_str_u8(s, i * 2))
-        set lo = hex_digit(bytes::get_str_u8(s, i * 2 + 1))
+        set hi = hex_digit(bytes::get::str::u8(s, i * 2))
+        set lo = hex_digit(bytes::get::str::u8(s, i * 2 + 1))
         if hi < 0 || lo < 0 {
             if data != 0 { bytes::free(data) }
             set *out = 0
             set *out_len = 0
             return false
         }
-        bytes::set_u8(data, i, (hi << 4) | lo)
+        bytes::set::u8(data, i, (hi << 4) | lo)
         set i = i + 1
     }
     set *out = data
@@ -238,12 +238,12 @@ fn decode_hex_alloc: (s :str, out :&mut ptr, out_len :&mut i64) :bool {
     return true
 }
 
-pub fn hex_decode_to_ptr: (s :str, out :&mut ptr, out_len :&mut i64) {
+pub fn hex::decode::to::ptr: (s :str, out :&mut ptr, out_len :&mut i64) {
     set ok = decode_hex_alloc(s, out, out_len)
     if !ok { return }
 }
 
-pub fn hex_decode: (s :str) :i64 {
+pub fn hex::decode: (s :str) :i64 {
     set data = 0 :ptr mut
     set n = 0 :i64 mut
     set ok = decode_hex_alloc(s, &mut data, &mut n)
@@ -257,7 +257,7 @@ pub fn hex_decode: (s :str) :i64 {
 //
 // Only RFC 3986 unreserved characters survive: A-Z, a-z, 0-9, '-', '_', '.',
 // '~'. Everything else is emitted as uppercase %XX over its UTF-8 bytes, so
-// the result is safe in a URL and round-trips through percent_decode.
+// the result is safe in a URL and round-trips through percent::decode.
 
 fn is_unreserved: (c :i64) :bool {
     if c >= 65 && c <= 90 { return true }
@@ -266,24 +266,24 @@ fn is_unreserved: (c :i64) :bool {
     return c == 45 || c == 95 || c == 46 || c == 126
 }
 
-pub fn percent_encode: (s :str) :str {
-    set n = bytes::str_len(s)
+pub fn percent::encode: (s :str) :str {
+    set n = bytes::str::len(s)
     if n == 0 { return "" }
     set out = buffer::new(n)
     if out == 0 { return "" }
     set i = 0 :i64 mut
     while i < n {
-        set c = bytes::get_str_u8(s, i)
+        set c = bytes::get::str::u8(s, i)
         if is_unreserved(c) {
-            buffer::push_u8(out, c)
+            buffer::push::u8(out, c)
         } else {
-            buffer::push_u8(out, 37)
-            buffer::push_u8(out, hex_char_upper((c >> 4) & 15))
-            buffer::push_u8(out, hex_char_upper(c & 15))
+            buffer::push::u8(out, 37)
+            buffer::push::u8(out, hex_char_upper((c >> 4) & 15))
+            buffer::push::u8(out, hex_char_upper(c & 15))
         }
         set i = i + 1
     }
-    set text = buffer::to_str(out)
+    set text = buffer::to::str(out)
     buffer::free(out)
     return text
 }
@@ -293,32 +293,32 @@ fn hex_char_upper: (v :i64) :i64 {
     return 65 + v - 10
 }
 
-pub fn percent_decode: (s :str) :str {
-    set n = bytes::str_len(s)
+pub fn percent::decode: (s :str) :str {
+    set n = bytes::str::len(s)
     if n == 0 { return "" }
     set out = buffer::new(n)
     if out == 0 { return "" }
     set i = 0 :i64 mut
     while i < n {
-        set c = bytes::get_str_u8(s, i)
+        set c = bytes::get::str::u8(s, i)
         if c == 37 && i + 2 < n {
-            set hi = hex_digit(bytes::get_str_u8(s, i + 1))
-            set lo = hex_digit(bytes::get_str_u8(s, i + 2))
+            set hi = hex_digit(bytes::get::str::u8(s, i + 1))
+            set lo = hex_digit(bytes::get::str::u8(s, i + 2))
             if hi >= 0 && lo >= 0 {
-                buffer::push_u8(out, (hi << 4) | lo)
+                buffer::push::u8(out, (hi << 4) | lo)
                 set i = i + 3
             } else {
                 // A stray '%' is a literal percent sign rather than an error:
                 // form data in the wild contains unescaped ones.
-                buffer::push_u8(out, c)
+                buffer::push::u8(out, c)
                 set i = i + 1
             }
         } else {
-            buffer::push_u8(out, c)
+            buffer::push::u8(out, c)
             set i = i + 1
         }
     }
-    set text = buffer::to_str(out)
+    set text = buffer::to::str(out)
     buffer::free(out)
     return text
 }

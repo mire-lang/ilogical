@@ -1,0 +1,32 @@
+// Per-symbol suite: ilogical::base::object::get_default.
+//
+// Cases: success (existing key returns its value, missing key returns the
+// default), limit (non-object returns the default).
+
+load ilogical
+load! /tests/_support/harness
+
+@[test]
+pub fn get_default_success_found: () :bool {
+    set o = base::object() mut
+    set o = base::object::set(o, "port", base::int(8080))
+    set ok = true :bool mut
+    if !use! harness::check_i64("base/object::get_default/found", base::as::int(base::object::get_default(o, "port", base::int(0))), 8080) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn get_default_success_missing: () :bool {
+    set o = base::object() mut
+    set o = base::object::set(o, "port", base::int(8080))
+    set ok = true :bool mut
+    if !use! harness::check_i64("base/object::get_default/missing", base::as::int(base::object::get_default(o, "host", base::int(0))), 0) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn get_default_limit_non_object: () :bool {
+    set ok = true :bool mut
+    if !use! harness::check_i64("base/object::get_default/non_object", base::as::int(base::object::get_default(base::int(42), "x", base::int(99))), 99) { set ok = false }
+    return ok
+}

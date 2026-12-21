@@ -1,0 +1,51 @@
+// Per-symbol suite: ilogical::format::json::decode::from::bytes.
+//
+// Cases: success (decode a JSON document from raw bytes), limit (empty bytes),
+// anomaly (invalid JSON returns KIND_ERROR).
+
+load ilogical
+load mire::bytes
+load mire::str
+load! /tests/_support/harness
+
+@[test]
+pub fn json::decode::from::bytes_success: () :bool {
+    set text = "{\"name\": \"test\", \"value\": 42}"
+    set n = bytes::str::len(text)
+    set buf = bytes::alloc(n)
+    set i = 0 :i64 mut
+    while i < n {
+        bytes::set::u8(buf, i, bytes::get::str::u8(text, i))
+        set i = i + 1
+    }
+    set v = format::json::decode::from::bytes(buf, n)
+    set ok = true :bool mut
+    if !use! harness::check_str("base/json::decode::from::bytes/name", base::as::string(base::object::get(v, "name")), "test") { set ok = false }
+    if !use! harness::check_i64("base/json::decode::from::bytes/value", base::as::int(base::object::get(v, "value")), 42) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn json::decode::from::bytes_limit_empty: () :bool {
+    set buf = bytes::alloc(0)
+    set v = format::json::decode::from::bytes(buf, 0)
+    set ok = true :bool mut
+    if !use! harness::check("base/json::decode::from::bytes/empty_is_error", base::is::error(v)) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn json::decode::from::bytes_anomaly_invalid: () :bool {
+    set text = "[1,]"
+    set n = bytes::str::len(text)
+    set buf = bytes::alloc(n)
+    set i = 0 :i64 mut
+    while i < n {
+        bytes::set::u8(buf, i, bytes::get::str::u8(text, i))
+        set i = i + 1
+    }
+    set v = format::json::decode::from::bytes(buf, n)
+    set ok = true :bool mut
+    if !use! harness::check("base/json::decode::from::bytes/invalid_is_error", base::is::error(v)) { set ok = false }
+    return ok
+}
