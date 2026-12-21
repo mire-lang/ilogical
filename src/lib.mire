@@ -27,7 +27,7 @@ load ilogical::web
 // The version this package declares. A consumer that checks the version of
 // the library it links against reads it from here.
 pub fn version: () :str {
-    return "0.1.1"
+    return "0.2.0"
 }
 
 // ── status() ──────────────────────────────────────────────────────────
@@ -37,5 +37,5 @@ pub fn version: () :str {
 pub fn status: () :str {
     // Kept as one literal: a `report + ...` chain this long is mis-compiled
     // by the current optimizer (lines get reordered).
-    return "Library: ilogical\nVersion: 0.1.1\nEntry points:\n  ilogical::base::string          a string value\n  ilogical::base::object::set       write a field into an object\n  ilogical::buffer::new            a growable byte buffer\n  ilogical::format::json::decode    decode a JSON document\n  ilogical::format::toml::decode    decode a TOML document\n  ilogical::format::bin::decode     decode the binary format\n  ilogical::schema::validate       check a value against a schema\n  ilogical::encoding::base64::encode encode bytes in base64\n  ilogical::url::parse             parse a URL\n  ilogical::web::request::new       build a request\n"
+    return "Library: ilogical\nVersion: 0.2.0\nEntry points:\n  ilogical::base::string          a string value\n  ilogical::base::datetime        a TOML date/time value\n  ilogical::base::kind::name      the name of a value kind\n  ilogical::base::object::set       write a field into an object\n  ilogical::base::object::get_default  read a field with a default\n  ilogical::base::object::merge   merge one object into another\n  ilogical::base::array::concat   concatenate two arrays\n  ilogical::buffer::new            a growable byte buffer\n  ilogical::format::json::decode    decode a JSON document\n  ilogical::format::json::decode::from::bytes  decode JSON from raw bytes\n  ilogical::format::toml::decode    decode a TOML document\n  ilogical::format::toml::encode    encode a base::Value to TOML\n  ilogical::format::toml::get       read a value at a dotted path\n  ilogical::format::toml::set       write a value at a dotted path\n  ilogical::format::toml::path      build a path array from a dotted key\n  ilogical::format::bin::decode     decode the binary format\n  ilogical::format::bin::encode     encode a base::Value to binary\n  ilogical::format::bin::encode::to::hex  hex dump of a binary value\n  ilogical::schema::validate       check a value against a schema\n  ilogical::schema::validate::all  collect every validation failure\n  ilogical::schema::int::range     an integer range schema\n  ilogical::schema::float::range   a float range schema\n  ilogical::encoding::base64::encode encode bytes in base64\n  ilogical::url::parse             parse a URL\n  ilogical::web::request::new       build a request\n"
 }

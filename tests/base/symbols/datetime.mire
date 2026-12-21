@@ -1,0 +1,39 @@
+// Per-symbol suite: ilogical::base::datetime.
+//
+// Cases: success (construct a datetime and read it back), limit (empty
+// string), anomaly (reading a non-datetime value returns "").
+
+load ilogical
+load mire::str
+load! /tests/_support/harness
+
+@[test]
+pub fn datetime_success_construct_and_read: () :bool {
+    set ok = true :bool mut
+    set d = base::datetime("1979-05-27T07:32:00Z")
+    if !use! harness::check("base/datetime/is_datetime", base::is::datetime(d)) { set ok = false }
+    if !use! harness::check_str("base/datetime/as_datetime", base::as::datetime(d), "1979-05-27T07:32:00Z") { set ok = false }
+    if !use! harness::check_i64("base/datetime/kind", base::kind(d), base::K::DATETIME()) { set ok = false }
+    if !use! harness::check_str("base/datetime/type_name", base::type::name(d), "datetime") { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn datetime_limit_empty: () :bool {
+    set d = base::datetime("")
+    set ok = true :bool mut
+    if !use! harness::check("base/datetime/empty_is_datetime", base::is::datetime(d)) { set ok = false }
+    if !use! harness::check_str("base/datetime/empty_value", base::as::datetime(d), "") { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn datetime_anomaly_not_datetime: () :bool {
+    set i = base::int(42)
+    set s = base::string("not a date")
+    set ok = true :bool mut
+    if !use! harness::check_false("base/datetime/int_not_datetime", base::is::datetime(i)) { set ok = false }
+    if !use! harness::check_false("base/datetime/string_not_datetime", base::is::datetime(s)) { set ok = false }
+    if !use! harness::check_str("base/datetime/as_datetime_on_int", base::as::datetime(i), "") { set ok = false }
+    return ok
+}

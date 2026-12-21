@@ -1,0 +1,44 @@
+// Per-symbol suite: ilogical::schema::int::range.
+//
+// Cases: success (value within range passes), limit (boundary values),
+// anomaly (out of range, wrong type).
+
+load ilogical
+load! /tests/_support/harness
+
+@[test]
+pub fn int::range_success_within: () :bool {
+    set schema = schema::int::range(0, 100)
+    set ok = true :bool mut
+    if !use! harness::check_i64("schema/int::range/within/0", schema::validate(schema, base::int(0)), 0) { set ok = false }
+    if !use! harness::check_i64("schema/int::range/within/50", schema::validate(schema, base::int(50)), 0) { set ok = false }
+    if !use! harness::check_i64("schema/int::range/within/100", schema::validate(schema, base::int(100)), 0) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn int::range_limit_boundary: () :bool {
+    set schema = schema::int::range(-5, 5)
+    set ok = true :bool mut
+    if !use! harness::check_i64("schema/int::range/boundary/min", schema::validate(schema, base::int(-5)), 0) { set ok = false }
+    if !use! harness::check_i64("schema/int::range/boundary/max", schema::validate(schema, base::int(5)), 0) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn int::range_anomaly_out_of_range: () :bool {
+    set schema = schema::int::range(0, 100)
+    set ok = true :bool mut
+    if !use! harness::check("schema/int::range/out_of_range/low", base::is::error(schema::validate(schema, base::int(-1)))) { set ok = false }
+    if !use! harness::check("schema/int::range/out_of_range/high", base::is::error(schema::validate(schema, base::int(101)))) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn int::range_anomaly_wrong_type: () :bool {
+    set schema = schema::int::range(0, 100)
+    set ok = true :bool mut
+    if !use! harness::check("schema/int::range/wrong_type/string", base::is::error(schema::validate(schema, base::string("x")))) { set ok = false }
+    if !use! harness::check("schema/int::range/wrong_type/float", base::is::error(schema::validate(schema, base::float(1.5 :f64)))) { set ok = false }
+    return ok
+}

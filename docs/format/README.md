@@ -7,6 +7,7 @@ Codec implementations for JSON, TOML, and binary formats. All decode to the comm
 ```mire
 pub fn json::encode: (v :i64) :str
 pub fn json::decode: (s :str) :i64
+pub fn json::decode::from::bytes: (data :&ptr, len :i64) :i64
 pub fn json::encode::pretty: (v :i64, indent :str) :str
 ```
 
@@ -15,14 +16,18 @@ pub fn json::encode::pretty: (v :i64, indent :str) :str
 ```mire
 pub fn toml::encode: (v :i64) :str
 pub fn toml::decode: (s :str) :i64
+pub fn toml::get: (doc :i64, path :i64) :i64
+pub fn toml::set: (doc :i64, path :i64, value :i64) :i64
+pub fn toml::path: (dotted :str) :i64
 ```
 
-## Binary (MessagePack-inspired)
+## Binary (length-prefixed, versioned)
 
 ```mire
 pub fn bin::encode: (v :i64) :i64
 pub fn bin::decode: (data :&ptr, len :i64) :i64
 pub fn bin::encode::to::ptr: (v :i64, out :&mut ptr, out_len :&mut i64)
+pub fn bin::encode::to::hex: (v :i64) :str
 ```
 
 ## Round-trip Conversion

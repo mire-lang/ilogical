@@ -1,0 +1,30 @@
+// Per-symbol suite: ilogical::base::kind::name.
+//
+// Cases: success (every kind reports its name), anomaly (an unknown kind
+// returns "unknown").
+
+load ilogical
+load! /tests/_support/harness
+
+@[test]
+pub fn kind::name_success_all_kinds: () :bool {
+    set ok = true :bool mut
+    if !use! harness::check_str("base/kind::name/null", base::kind::name(base::K::NULL()), "null") { set ok = false }
+    if !use! harness::check_str("base/kind::name/bool", base::kind::name(base::K::BOOL()), "bool") { set ok = false }
+    if !use! harness::check_str("base/kind::name/int", base::kind::name(base::K::INT()), "int") { set ok = false }
+    if !use! harness::check_str("base/kind::name/float", base::kind::name(base::K::FLOAT()), "float") { set ok = false }
+    if !use! harness::check_str("base/kind::name/string", base::kind::name(base::K::STRING()), "string") { set ok = false }
+    if !use! harness::check_str("base/kind::name/array", base::kind::name(base::K::ARRAY()), "array") { set ok = false }
+    if !use! harness::check_str("base/kind::name/object", base::kind::name(base::K::OBJECT()), "object") { set ok = false }
+    if !use! harness::check_str("base/kind::name/bytes", base::kind::name(base::K::BYTES()), "bytes") { set ok = false }
+    if !use! harness::check_str("base/kind::name/error", base::kind::name(base::K::ERROR()), "error") { set ok = false }
+    if !use! harness::check_str("base/kind::name/datetime", base::kind::name(base::K::DATETIME()), "datetime") { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn kind::name_anomaly_unknown: () :bool {
+    set ok = true :bool mut
+    if !use! harness::check_str("base/kind::name/unknown", base::kind::name(99), "unknown") { set ok = false }
+    return ok
+}

@@ -1,0 +1,35 @@
+// Per-symbol suite: ilogical::base::array::concat.
+//
+// Cases: success (two arrays concatenate in order), limit (empty arrays).
+
+load ilogical
+load! /tests/_support/harness
+
+@[test]
+pub fn array_concat_success_in_order: () :bool {
+    set a = base::array() mut
+    set a = base::array::push(a, base::int(1))
+    set a = base::array::push(a, base::int(2))
+    set b = base::array() mut
+    set b = base::array::push(b, base::int(3))
+    set b = base::array::push(b, base::int(4))
+    set c = base::array::concat(a, b)
+    set ok = true :bool mut
+    if !use! harness::check_i64("base/array::concat/len", base::array::len(c), 4) { set ok = false }
+    if !use! harness::check_i64("base/array::concat/first", base::as::int(base::array::get(c, 0)), 1) { set ok = false }
+    if !use! harness::check_i64("base/array::concat/last", base::as::int(base::array::get(c, 3)), 4) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn array_concat_limit_empty: () :bool {
+    set a = base::array() mut
+    set a = base::array::push(a, base::int(1))
+    set empty = base::array()
+    set c = base::array::concat(a, empty)
+    set ok = true :bool mut
+    if !use! harness::check_i64("base/array::concat/with_empty", base::array::len(c), 1) { set ok = false }
+    set d = base::array::concat(empty, empty)
+    if !use! harness::check_i64("base/array::concat/both_empty", base::array::len(d), 0) { set ok = false }
+    return ok
+}

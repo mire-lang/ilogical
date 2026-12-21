@@ -8,7 +8,7 @@ The foundation of ilogical: a single dynamic `Value` type that represents all JS
 
 | Offset | Field | Description |
 |--------|-------|-------------|
-| 0 | kind | Type tag (K::NULL=0, K::BOOL=1, K::INT=2, K::FLOAT=3, K::STRING=4, K::ARRAY=5, K::OBJECT=6, K::BYTES=7, K::ERROR=8) |
+| 0 | kind | Type tag (K::NULL=0, K::BOOL=1, K::INT=2, K::FLOAT=3, K::STRING=4, K::ARRAY=5, K::OBJECT=6, K::BYTES=7, K::ERROR=8, K::DATETIME=9) |
 | 8 | integer | Boolean (0/1) or i64 value |
 | 16 | float | f64 bit pattern |
 | 24 | string | Pointer to managed string |
@@ -27,6 +27,7 @@ The foundation of ilogical: a single dynamic `Value` type that represents all JS
 | `float` | `(f :f64) :i64` | IEEE 754 double |
 | `string` | `(s :str) :i64` | UTF-8 string |
 | `error` | `(msg :str) :i64` | Error with message |
+| `datetime` | `(s :str) :i64` | TOML date/time value, carried as its source string |
 | `array` | `() :i64` | Empty array |
 | `object` | `() :i64` | Empty object |
 | `blob` | `(data :&ptr, len :i64) :i64` | Binary blob |
@@ -44,6 +45,8 @@ pub fn is::array: (h :i64) :bool
 pub fn is::object: (h :i64) :bool
 pub fn is::bytes: (h :i64) :bool
 pub fn is::error: (h :i64) :bool
+pub fn is::datetime: (h :i64) :bool
+pub fn kind::name: (k :i64) :str
 pub fn type::name: (h :i64) :str
 ```
 
@@ -56,6 +59,7 @@ pub fn as::float: (h :i64) :f64
 pub fn as::string: (h :i64) :str
 pub fn as::bytes::ptr: (h :i64) :ptr
 pub fn as::bytes::len: (h :i64) :i64
+pub fn as::datetime: (h :i64) :str
 ```
 
 ## Array Operations
@@ -66,6 +70,7 @@ Arrays use custom dynamic buffers (not `mire::vec`) to avoid Mire's `bytes::writ
 pub fn array::len: (h :i64) :i64
 pub fn array::get: (h :i64, index :i64) :i64
 pub fn array::push: (h :i64, item :i64) :i64
+pub fn array::concat: (a :i64, b :i64) :i64
 ```
 
 Array buffer layout: `[capacity: i64][length: i64][data: i64 * capacity]`
@@ -83,6 +88,8 @@ pub fn object::get: (h :i64, key :&str) :i64
 pub fn object::key::at: (h :i64, index :i64) :str
 pub fn object::value::at: (h :i64, index :i64) :i64
 pub fn object::set: (h :i64, key :str, item :i64) :i64
+pub fn object::get_default: (h :i64, key :&str, default :i64) :i64
+pub fn object::merge: (dst :i64, src :i64) :i64
 ```
 
 Object buffer layout: `[capacity][length][keys: ptr * cap][values: i64 * cap]`

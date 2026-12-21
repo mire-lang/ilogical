@@ -11,6 +11,8 @@ Define structural schemas for Values and validate data against them.
 | `object::schema()` | Object with defined fields |
 | `array::schema(item)` | Array with uniform item schema |
 | `union::schema(schemas)` | One of multiple schemas |
+| `int::range(min, max)` | Integer range schema |
+| `float::range(min, max)` | Float range schema |
 
 ## Object Fields
 
@@ -24,9 +26,11 @@ Fields store child schema + required flag.
 
 ```mire
 pub fn validate: (schema :i64, value :i64) :i64
+pub fn validate::all: (schema :i64, value :i64) :vec[str]
 ```
 
-Returns `0` for valid, error handle for invalid.
+Returns `0` for valid, error handle for invalid. `validate::all` returns every
+failure as a vector of strings instead of the first one only.
 
 Validation rules:
 - `any`: Always passes
@@ -34,6 +38,7 @@ Validation rules:
 - `object`: All required fields present, all fields match their schemas
 - `array`: All items match item schema
 - `union`: At least one variant matches
+- `int::range`, `float::range`: The value must be a number inside `[min, max]`
 
 There is no custom-validator schema. Application-specific rules are checked by
 walking the value after the structural `validate` call; see

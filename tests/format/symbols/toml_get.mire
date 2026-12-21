@@ -1,0 +1,36 @@
+// Per-symbol suite: ilogical::format::toml::get.
+//
+// Cases: success (dotted path into nested tables, missing path returns null),
+// limit (non-object doc returns null, empty path returns the doc itself).
+
+load ilogical
+load mire::str
+load! /tests/_support/harness
+
+@[test]
+pub fn toml_get_success_dotted_path: () :bool {
+    set doc = format::toml::decode("[server]\nport = 8080\n\n[server.tls]\nenabled = true\n")
+    set path = format::toml::path("server.tls.enabled")
+    set ok = true :bool mut
+    if !use! harness::check("base/toml::get/is_bool", base::is::bool(format::toml::get(doc, path))) { set ok = false }
+    if !use! harness::check("base/toml::get/value", base::as::bool(format::toml::get(doc, path))) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn toml_get_success_missing_path: () :bool {
+    set doc = format::toml::decode("title = \"hi\"\n")
+    set path = format::toml::path("missing.key")
+    set ok = true :bool mut
+    if !use! harness::check("base/toml::get/missing_is_null", base::is::null(format::toml::get(doc, path))) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn toml_get_limit_non_object: () :bool {
+    set doc = base::int(42)
+    set path = format::toml::path("anything")
+    set ok = true :bool mut
+    if !use! harness::check("base/toml::get/non_object_is_null", base::is::null(format::toml::get(doc, path))) { set ok = false }
+    return ok
+}

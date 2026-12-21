@@ -25,6 +25,7 @@ cons KIND_ARRAY = 5
 cons KIND_OBJECT = 6
 cons KIND_BYTES = 7
 cons KIND_ERROR = 8
+cons KIND_DATETIME = 9
 
 pub fn K::NULL: () :i64 { return 0 }
 pub fn K::BOOL: () :i64 { return 1 }
@@ -35,6 +36,7 @@ pub fn K::ARRAY: () :i64 { return 5 }
 pub fn K::OBJECT: () :i64 { return 6 }
 pub fn K::BYTES: () :i64 { return 7 }
 pub fn K::ERROR: () :i64 { return 8 }
+pub fn K::DATETIME: () :i64 { return 9 }
 
 cons RECORD_SIZE = 64
 cons OFF_KIND = 0
@@ -373,6 +375,17 @@ pub fn error: (msg :str) :i64 {
     return h
 }
 
+// A TOML date/time value. TOML has no native counterpart in the value model,
+// so a datetime is carried as its source string under the KIND_DATETIME tag.
+// Callers that parse TOML can distinguish a date from a plain string this way.
+
+pub fn datetime: (s :str) :i64 {
+    set h = string(s)
+    set base = h :ptr
+    write_u64_off(base, OFF_KIND, KIND_DATETIME)
+    return h
+}
+
 pub fn array: () :i64 {
     set h = null()
     set base = h :ptr
@@ -429,9 +442,9 @@ pub fn is::array: (h :i64) :bool { return kind(h) == KIND_ARRAY }
 pub fn is::object: (h :i64) :bool { return kind(h) == KIND_OBJECT }
 pub fn is::bytes: (h :i64) :bool { return kind(h) == KIND_BYTES }
 pub fn is::error: (h :i64) :bool { return kind(h) == KIND_ERROR }
+pub fn is::datetime: (h :i64) :bool { return kind(h) == KIND_DATETIME }
 
-pub fn type::name: (h :i64) :str {
-    set k = kind(h)
+pub fn kind::name: (k :i64) :str {
     if k == KIND_NULL { return "null" }
     if k == KIND_BOOL { return "bool" }
     if k == KIND_INT { return "int" }
@@ -441,7 +454,12 @@ pub fn type::name: (h :i64) :str {
     if k == KIND_OBJECT { return "object" }
     if k == KIND_BYTES { return "bytes" }
     if k == KIND_ERROR { return "error" }
+    if k == KIND_DATETIME { return "datetime" }
     return "unknown"
+}
+
+pub fn type::name: (h :i64) :str {
+    return kind::name(kind(h))
 }
 
 // ── Array operations ────────────────────────────────────────────
@@ -481,6 +499,25 @@ pub fn array::push: (h :i64, item :i64) :i64 {
     }
     write_u64_off(base, OFF_LEN, array_buf_length(new_buf))
     return h
+}
+
+// Concatenate two arrays into a new array. The inputs are not mutated.
+
+pub fn array::concat: (a :i64, b :i64) :i64 {
+    set out = array() mut
+    set na = array::len(a)
+    set i = 0 :i64 mut
+    while i < na {
+        set out = array::push(out, array::get(a, i))
+        set i = i + 1
+    }
+    set nb = array::len(b)
+    set j = 0 :i64 mut
+    while j < nb {
+        set out = array::push(out, array::get(b, j))
+        set j = j + 1
+    }
+    return out
 }
 
 // ── Object operations ──────────────────────────────────────────
@@ -582,6 +619,34 @@ pub fn object::set: (h :i64, key :str, item :i64) :i64 {
     return h
 }
 
+// Get a field, returning `default` when the key is absent. This avoids the
+// `has` + `get` two-step callers repeat everywhere.
+
+pub fn object::get_default: (h :i64, key :&str, default :i64) :i64 {
+    if kind(h) != KIND_OBJECT { return default }
+    set base = h :ptr
+    set obj_buf = read_u64_off(base, OFF_KEYS) :ptr
+    if obj_buf == 0 { return default }
+    set idx = object_buf_find(obj_buf :ptr, key)
+    if idx < 0 { return default }
+    return object_buf_get_val(obj_buf :ptr, idx)
+}
+
+// Merge `src` into `dst`, overwriting existing keys. Returns `dst`.
+
+pub fn object::merge: (dst :i64, src :i64) :i64 {
+    if kind(dst) != KIND_OBJECT || kind(src) != KIND_OBJECT { return dst }
+    set n = object::len(src)
+    set i = 0 :i64 mut
+    while i < n {
+        set key = object::key::at(src, i)
+        set value = object::value::at(src, i)
+        set dst = object::set(dst, key, value)
+        set i = i + 1
+    }
+    return dst
+}
+
 // ── Equality and cloning ────────────────────────────────────────
 pub fn equals: (a :i64, b :i64) :bool {
     set ka = kind(a)
@@ -592,6 +657,7 @@ pub fn equals: (a :i64, b :i64) :bool {
     if ka == KIND_INT { return as::int(a) == as::int(b) }
     if ka == KIND_FLOAT { return as::float(a) == as::float(b) }
     if ka == KIND_STRING || ka == KIND_ERROR { return as::string(a) == as::string(b) }
+    if ka == KIND_DATETIME { return as::datetime(a) == as::datetime(b) }
     if ka == KIND_ARRAY {
         set la = array::len(a)
         set lb = array::len(b)
@@ -703,7 +769,7 @@ pub fn as::float: (h :i64) :f64 {
 
 pub fn as::string: (h :i64) :str {
     set k = kind(h)
-    if k != KIND_STRING && k != KIND_ERROR { return "" }
+    if k != KIND_STRING && k != KIND_ERROR && k != KIND_DATETIME { return "" }
     set base = h :ptr
     set raw = read_u64_off(base, OFF_STRING)
     set length = read_u64_off(base, OFF_LEN)
@@ -724,6 +790,15 @@ pub fn as::bytes::len: (h :i64) :i64 {
     return read_u64_off(base, OFF_LEN)
 }
 
+pub fn as::datetime: (h :i64) :str {
+    if kind(h) != KIND_DATETIME { return "" }
+    set base = h :ptr
+    set raw = read_u64_off(base, OFF_STRING)
+    set length = read_u64_off(base, OFF_LEN)
+    set sp = raw :ptr
+    return bytes::to::str(sp, length)
+}
+
 // ── Debug representation ────────────────────────────────────────
 pub fn to::string: (h :i64) :str {
     set k = kind(h)
@@ -734,7 +809,7 @@ pub fn to::string: (h :i64) :str {
     }
     if k == KIND_INT { return rt_i64_to_string(as::int(h)) }
     if k == KIND_FLOAT { return rt_f64_to_string(as::float(h)) }
-    if k == KIND_STRING || k == KIND_ERROR { return as::string(h) }
+    if k == KIND_STRING || k == KIND_ERROR || k == KIND_DATETIME { return as::string(h) }
     if k == KIND_ARRAY {
         set out = "[" :str mut
         set i = 0 :i64 mut

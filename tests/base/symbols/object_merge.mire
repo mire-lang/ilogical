@@ -1,0 +1,45 @@
+// Per-symbol suite: ilogical::base::object::merge.
+//
+// Cases: success (src keys overwrite dst keys, new keys are added), limit
+// (non-object src is ignored, empty src changes nothing).
+
+load ilogical
+load! /tests/_support/harness
+
+@[test]
+pub fn object::merge_success_overwrite_and_add: () :bool {
+    set dst = base::object() mut
+    set dst = base::object::set(dst, "a", base::int(1))
+    set dst = base::object::set(dst, "b", base::int(2))
+    set src = base::object() mut
+    set src = base::object::set(src, "b", base::int(20))
+    set src = base::object::set(src, "c", base::int(3))
+    set result = base::object::merge(dst, src)
+    set ok = true :bool mut
+    if !use! harness::check_i64("base/object::merge/overwritten", base::as::int(base::object::get(result, "b")), 20) { set ok = false }
+    if !use! harness::check_i64("base/object::merge/added", base::as::int(base::object::get(result, "c")), 3) { set ok = false }
+    if !use! harness::check_i64("base/object::merge/kept", base::as::int(base::object::get(result, "a")), 1) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn object::merge_limit_empty_src: () :bool {
+    set dst = base::object() mut
+    set dst = base::object::set(dst, "a", base::int(1))
+    set src = base::object()
+    set result = base::object::merge(dst, src)
+    set ok = true :bool mut
+    if !use! harness::check_i64("base/object::merge/empty_unchanged", base::as::int(base::object::get(result, "a")), 1) { set ok = false }
+    if !use! harness::check_i64("base/object::merge/empty_len", base::object::len(result), 1) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn object::merge_limit_non_object_src: () :bool {
+    set dst = base::object() mut
+    set dst = base::object::set(dst, "a", base::int(1))
+    set result = base::object::merge(dst, base::int(42))
+    set ok = true :bool mut
+    if !use! harness::check_i64("base/object::merge/non_object_src_unchanged", base::as::int(base::object::get(result, "a")), 1) { set ok = false }
+    return ok
+}

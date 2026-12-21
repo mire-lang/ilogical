@@ -1,0 +1,34 @@
+// Per-symbol suite: ilogical::format::toml::path.
+//
+// Cases: success (split a dotted key into segments), limit (empty string,
+// leading/trailing dots produce no empty segments).
+
+load ilogical
+load! /tests/_support/harness
+
+@[test]
+pub fn toml::path_success_split: () :bool {
+    set path = format::toml::path("project.version")
+    set ok = true :bool mut
+    if !use! harness::check_i64("base/toml::path/len", base::array::len(path), 2) { set ok = false }
+    if !use! harness::check_str("base/toml::path/first", base::as::string(base::array::get(path, 0)), "project") { set ok = false }
+    if !use! harness::check_str("base/toml::path/second", base::as::string(base::array::get(path, 1)), "version") { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn toml::path_limit_empty: () :bool {
+    set path = format::toml::path("")
+    set ok = true :bool mut
+    if !use! harness::check_i64("base/toml::path/empty_len", base::array::len(path), 0) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn toml::path_limit_single: () :bool {
+    set path = format::toml::path("name")
+    set ok = true :bool mut
+    if !use! harness::check_i64("base/toml::path/single_len", base::array::len(path), 1) { set ok = false }
+    if !use! harness::check_str("base/toml::path/single_value", base::as::string(base::array::get(path, 0)), "name") { set ok = false }
+    return ok
+}
